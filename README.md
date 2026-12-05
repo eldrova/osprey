@@ -23,7 +23,7 @@ Osprey sits in the Mac's menu bar and in the Windows notification area. Click th
 
 ### Sending
 
-- **Files and folders**, any size, any number, with their folder structure kept.
+- **Files and folders** of any size, with their folder structure kept.
 - **Many ways in.** Drop items on the panel, use **Choose File**, or use **Send Clipboard**.
   - On the Mac you can also drop items on the menu bar icon, or use **Send with Osprey** in Finder's Services menu.
   - On Windows you can use **Send to › Osprey** in File Explorer's right-click menu.
