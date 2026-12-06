@@ -191,10 +191,12 @@ You need Rust (stable). On the Mac, Xcode with Swift 6.2 or later. For Windows b
 cargo clippy --workspace -- -D warnings
 cargo test --workspace
 
-# macOS: build the Rust library and the app, then bundle dist/Osprey.app
-scripts/build-macos.sh release
-scripts/bundle-macos.sh
+# macOS: debug build and the Swift tests
+scripts/build-macos.sh debug
 swift test --package-path apps/macos
+
+# macOS: release build, bundled as dist/Osprey.app
+scripts/bundle-macos.sh
 
 # Windows, cross-built on a Mac (needs zig and cargo-zigbuild)
 scripts/check-windows.sh
