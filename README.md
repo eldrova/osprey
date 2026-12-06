@@ -168,3 +168,43 @@ The SHA-256 of each download is listed in the [release notes](https://github.com
 
 - **macOS:** run `shasum -a 256 Osprey-1.0.0.dmg`.
 - **Windows (PowerShell):** run `Get-FileHash .\Osprey-1.0.0-Setup.exe`.
+
+## Build from source
+
+Osprey is open source. The shared core is Rust; the Mac app is Swift and AppKit, and the Windows app is Rust on Win32, Direct2D and DirectWrite. There is no async runtime, web view or background service.
+
+| Folder | What it holds |
+|---|---|
+| `crates/m2w-core` | Protocol, TLS, pairing, path checks, sending, receiving and the engine both apps run |
+| `crates/m2w-ffi` | The C interface the Mac app calls (`include/m2w.h`) |
+| `crates/m2w-ui` | The Windows panel's logic, layout and strings, testable on any system |
+| `apps/macos` | The menu bar app (Swift Package) |
+| `apps/windows` | The tray app |
+| `strings/` | Every user-visible string, in English and Turkish |
+| `docs/protocol.md` | The wire protocol |
+| `tools/` | Development tools: a throughput bench and a panel renderer |
+
+You need Rust (stable). On the Mac, Xcode with Swift 6.2 or later. For Windows builds, [zig](https://ziglang.org) as the C compiler, on `PATH` or in `M2W_ZIG`.
+
+```sh
+# Checks for the shared code, from the repository root
+cargo clippy --workspace -- -D warnings
+cargo test --workspace
+
+# macOS: build the Rust library and the app, then bundle dist/Osprey.app
+scripts/build-macos.sh release
+scripts/bundle-macos.sh
+swift test --package-path apps/macos
+
+# Windows, cross-built on a Mac (needs zig and cargo-zigbuild)
+scripts/check-windows.sh
+scripts/package-windows.sh
+```
+
+To build natively on a Windows PC, see [`docs/windows-build.md`](docs/windows-build.md). The Windows setup is built with Inno Setup 6: `ISCC.exe /DExePath=<path to m2w-windows.exe> installer\osprey.iss`. On a Mac, `scripts/make-dmg.sh` makes the disk image from `dist/Osprey.app`.
+
+After changing `strings/en.json` or `strings/tr.json`, run `scripts/gen-strings.py` and commit what it writes.
+
+## License
+
+Osprey is released under the [MIT License](LICENSE).

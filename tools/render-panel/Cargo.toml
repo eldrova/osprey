@@ -1,0 +1,11 @@
+[package]
+name = "render-panel"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Dev-only: rasterizes the m2w-ui panel display list to PNG. Nothing depends on it."
+
+[dependencies]
+m2w-ui = { path = "../../crates/m2w-ui" }
+tiny-skia = "0.11.4"

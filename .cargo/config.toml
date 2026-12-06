@@ -1,0 +1,4 @@
+[env]
+# ring's C objects otherwise take the SDK's version, and the app links them for macOS 15.
+# Here and not in scripts/build-macos.sh, so a plain cargo run does not rebuild ring.
+MACOSX_DEPLOYMENT_TARGET = "15.0"

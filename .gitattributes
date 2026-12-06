@@ -1,2 +1,7 @@
 * text=auto
 *.png binary
+*.ico binary
+*.icns binary
+*.car binary
+*.bmp binary
+*.heic binary

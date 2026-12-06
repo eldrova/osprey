@@ -1,0 +1,4 @@
+module CM2W {
+    header "../../../../crates/m2w-ffi/include/m2w.h"
+    export *
+}

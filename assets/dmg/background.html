@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- The Osprey DMG window's background, 660 x 420 points. scripts/make-dmg.sh renders it with
+     headless Chrome at 1x and 2x. The icons sit on top, placed by scripts/dmg-settings.py:
+     Osprey.app centred at (165, 200), Applications at (495, 200), 128 pt icons. Keep the arrow
+     between them and the text clear of the icons and their labels. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 660px; height: 420px; overflow: hidden; }
+  body {
+    font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: linear-gradient(180deg, #f7f9fc 0%, #e9eff7 100%);
+    color: #1d2a3a;
+    position: relative;
+  }
+  .glow {
+    position: absolute; left: 80px; top: 90px; width: 500px; height: 230px;
+    background: radial-gradient(ellipse at center, rgba(70, 140, 255, 0.13), rgba(70, 140, 255, 0) 70%);
+  }
+  h1 {
+    position: absolute; top: 34px; width: 100%; margin: 0; text-align: center;
+    font-size: 22px; font-weight: 600; letter-spacing: -0.2px;
+  }
+  svg.arrow { position: absolute; left: 262px; top: 172px; }
+  .help {
+    position: absolute; left: 70px; right: 70px; top: 330px;
+    padding: 12px 16px; border-radius: 12px;
+    background: rgba(255, 255, 255, 0.75);
+    box-shadow: 0 1px 2px rgba(20, 40, 80, 0.08), inset 0 0 0 1px rgba(20, 40, 80, 0.06);
+    font-size: 12px; line-height: 17px; text-align: center; color: #3a4a5e;
+  }
+  .help b { color: #1d2a3a; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="glow"></div>
+  <h1>Drag Osprey to Applications</h1>
+  <svg class="arrow" width="136" height="56" viewBox="0 0 136 56">
+    <defs>
+      <linearGradient id="a" gradientUnits="userSpaceOnUse" x1="8" y1="28" x2="112" y2="28">
+        <stop offset="0" stop-color="#7bb6ff"/>
+        <stop offset="1" stop-color="#2f7cf6"/>
+      </linearGradient>
+    </defs>
+    <path d="M8 28 H112" stroke="url(#a)" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <path d="M96 12 L120 28 L96 44" stroke="#2f7cf6" stroke-width="7" stroke-linecap="round"
+          stroke-linejoin="round" fill="none"/>
+  </svg>
+  <div class="help">
+    Blocked on first open? Open <b>System Settings › Privacy &amp; Security</b>,<br>
+    scroll down and click <b>Open Anyway</b> next to Osprey. You only do this once.
+  </div>
+</body>
+</html>

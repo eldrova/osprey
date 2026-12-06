@@ -1,0 +1,16 @@
+[workspace]
+resolver = "3"
+members = ["crates/m2w-core", "crates/m2w-ffi", "crates/m2w-ui", "apps/windows", "tools/render-panel", "tools/m2w-bench"]
+
+[workspace.package]
+edition = "2024"
+license = "UNLICENSED"
+publish = false
+
+# Profiles are only honoured in the workspace root manifest.
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
