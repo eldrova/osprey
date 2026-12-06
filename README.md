@@ -100,11 +100,28 @@ Osprey is free and is not signed with a paid Apple or Microsoft developer certif
 
 ### macOS
 
-1. Download [**Osprey-1.0.0.dmg**](https://github.com/eldrova/osprey/releases/latest/download/Osprey-1.0.0.dmg), open it and drag **Osprey** onto **Applications**.
-2. Open Osprey from Applications. macOS says it cannot verify the app. Click **Done**.
-3. Open **System Settings › Privacy & Security**, scroll down to the message about Osprey and click **Open Anyway**, then confirm.
-4. When asked, **Allow** Osprey to find devices on your local network. Without this it finds nothing, and no error is shown. Allow notifications too, if you want to see incoming requests while the panel is closed.
-5. A two-arrow icon appears in the menu bar. There is no Dock icon.
+1. Download [**Osprey-1.0.0.dmg**](https://github.com/eldrova/osprey/releases/latest/download/Osprey-1.0.0.dmg) and open it.
+2. In the window that opens, drag **Osprey** onto the **Applications** folder.
+   - Don't start Osprey from inside the disk image. macOS then runs it from a temporary, read-only copy: Open at login breaks, and the disk image cannot be ejected while the app runs.
+3. Open **Osprey** from your Applications folder.
+4. macOS says *"Apple could not verify "Osprey" is free of malware that may harm your Mac or compromise your privacy."* This is expected: Osprey is free and isn't notarized by Apple. Click **Done**, not Move to Trash.
+5. Open **System Settings › Privacy & Security** and scroll down to **Security**.
+   - Next to *"Osprey" was blocked to protect your Mac*, click **Open Anyway**.
+   - Confirm with your password or Touch ID, then click **Open Anyway** once more.
+   - You only do this once.
+6. When asked, **Allow** Osprey to find devices on your local network. Without this it finds nothing, and no error is shown. Allow notifications too, if you want to see incoming requests while the panel is closed.
+7. A two-arrow icon appears in the menu bar. There is no Dock icon.
+
+<details>
+<summary>Prefer the Terminal?</summary>
+
+After dragging Osprey to Applications, this one command replaces steps 4 and 5. It removes the "downloaded from the internet" mark from Osprey only:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/Osprey.app
+```
+
+</details>
 
 If the macOS firewall is on, allow Osprey's incoming connections when macOS asks, or the PC cannot send to the Mac.
 
