@@ -6,8 +6,8 @@ The Windows app can be cross-built from a Mac, or built natively on a Windows PC
 
 `scripts/check-windows.sh` type-checks and links the workspace for `x86_64-pc-windows-gnu` from an Apple Silicon Mac. It runs:
 
-1. `cargo clippy --target x86_64-pc-windows-gnu -- -D warnings` for every workspace member (`m2w-core` and `m2w-windows`). This compiles `ring` for the target with zig's C compiler.
-2. `cargo zigbuild --target x86_64-pc-windows-gnu -p m2w-windows`, which links `target/x86_64-pc-windows-gnu/debug/m2w-windows.exe` (PE32+, x86-64).
+1. `cargo clippy --target x86_64-pc-windows-gnu -- -D warnings` for every workspace member (`osprey-core` and `osprey-windows`). This compiles `ring` for the target with zig's C compiler.
+2. `cargo zigbuild --target x86_64-pc-windows-gnu -p osprey-windows`, which links `target/x86_64-pc-windows-gnu/debug/osprey-windows.exe` (PE32+, x86-64).
 
 Passing this means the code compiles and links for Windows. It does not mean the program runs on Windows. Behaviour on a Windows PC is still unverified.
 
@@ -32,7 +32,7 @@ zig bundles mingw-w64 headers and libraries, so no Microsoft SDK or Visual Studi
 
 ## Checks run on 2026-11-01
 
-- A fresh run of the script, after `cargo clean --target x86_64-pc-windows-gnu -p ring`: `Compiling ring v0.17.14`, then clippy passes for `m2w-core` and `m2w-windows`, then the `.exe` links. Exit 0.
+- A fresh run of the script, after `cargo clean --target x86_64-pc-windows-gnu -p ring`: `Compiling ring v0.17.14`, then clippy passes for `osprey-core` and `osprey-windows`, then the `.exe` links. Exit 0.
 - The `ring` objects in `target/x86_64-pc-windows-gnu/debug/build/ring-*/out/` are `Intel amd64 COFF object file`, so they are Windows objects.
 - Without the wrapper, plain `zig` fails on `ring`'s `curve25519.c`, so the check does fail when the C build fails.
 - `cargo clippy --workspace -- -D warnings` on this Mac: exit 0.
@@ -45,29 +45,29 @@ zig bundles mingw-w64 headers and libraries, so no Microsoft SDK or Visual Studi
 - Every DLL in its import table is on a list of DLLs that ship with Windows 10 and 11, or an `api-ms-win-*` API set. A mingw runtime such as `libgcc_s_seh-1.dll` or `libwinpthread-1.dll` would fail the script, since it would have to travel next to the exe. Rust's windows-gnu target links its runtime statically, and zig's mingw uses the system's UCRT through the API sets, so nothing else is needed.
 - The size is under the 5,000,000-byte target.
 
-It copies the exe to `dist/windows/m2w-windows.exe` with a `.sha256` file, and leaves it at `target/x86_64-pc-windows-gnu/release/m2w-windows.exe` for `scripts/measure-windows.ps1`. The HEIF probe is compiled in with `include_bytes!`, so there are no side files. The exe is unsigned and has no embedded manifest or icon resource. On 2026-11-03 it was 2,082,304 bytes and imported 30 DLLs, all from Windows. It has never run on a PC.
+It copies the exe to `dist/windows/osprey-windows.exe` with a `.sha256` file, and leaves it at `target/x86_64-pc-windows-gnu/release/osprey-windows.exe` for `scripts/measure-windows.ps1`. The HEIF probe is compiled in with `include_bytes!`, so there are no side files. The exe is unsigned and has no embedded manifest or icon resource. On 2026-11-03 it was 2,082,304 bytes and imported 30 DLLs, all from Windows. It has never run on a PC.
 
 `scripts/release-check.sh` runs `scripts/check-windows.sh` as one of its gates, with clippy, `cargo test`, the macOS build, `swift test` and gitleaks.
 
 ## Building natively on the Windows PC
 
-Date: 2026-11-03. The host toolchain is `stable-x86_64-pc-windows-gnu` (rustc 1.99.1), with zig 0.17.0 unpacked at `~/.local/share/zig-x86_64-windows-0.17.0`. Two small wrappers sit in `~/.local/bin`, with their sources in `~/.local/share/m2w-zig-cc/`:
+Date: 2026-11-03. The host toolchain is `stable-x86_64-pc-windows-gnu` (rustc 1.99.1), with zig 0.17.0 unpacked at `~/.local/share/zig-x86_64-windows-0.17.0`. Two small wrappers sit in `~/.local/bin`, with their sources in `~/.local/share/osprey-zig-cc/`:
 
-- `zig-cc.exe` (`main.rs`) runs `$M2W_ZIG cc -target x86_64-windows-gnu -fno-sanitize=undefined` with cc-rs's arguments, minus `--target=`.
-- `dlltool.exe` (`dlltool.rs`) runs `$M2W_ZIG dlltool` with rustc's arguments. rustc looks up `dlltool.exe` on `PATH` to write `raw-dylib` import libraries, and this wrapper stays, because LLD reads its libraries correctly.
+- `zig-cc.exe` (`main.rs`) runs `$OSPREY_ZIG cc -target x86_64-windows-gnu -fno-sanitize=undefined` with cc-rs's arguments, minus `--target=`.
+- `dlltool.exe` (`dlltool.rs`) runs `$OSPREY_ZIG dlltool` with rustc's arguments. rustc looks up `dlltool.exe` on `PATH` to write `raw-dylib` import libraries, and this wrapper stays, because LLD reads its libraries correctly.
 
-Link `m2w-windows` with the toolchain's own LLD, and build for the explicit target. In bash:
+Link `osprey-windows` with the toolchain's own LLD, and build for the explicit target. In bash:
 
 ```sh
 export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$HOME/.local/share/zig-x86_64-windows-0.17.0:$PATH"
-export M2W_ZIG="$HOME/.local/share/zig-x86_64-windows-0.17.0/zig.exe"
+export OSPREY_ZIG="$HOME/.local/share/zig-x86_64-windows-0.17.0/zig.exe"
 export CC_x86_64_pc_windows_gnu="$HOME/.local/bin/zig-cc.exe"
 export AR_x86_64_pc_windows_gnu="zig ar"
 export CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=rust-lld
 export CARGO_TARGET_X86_64_PC_WINDOWS_GNU_RUSTFLAGS="-Clinker-flavor=ld.lld"
-cargo build --target x86_64-pc-windows-gnu -p m2w-windows
-cargo test --target x86_64-pc-windows-gnu -p m2w-windows
-target/x86_64-pc-windows-gnu/debug/m2w-windows.exe --sample idle
+cargo build --target x86_64-pc-windows-gnu -p osprey-windows
+cargo test --target x86_64-pc-windows-gnu -p osprey-windows
+target/x86_64-pc-windows-gnu/debug/osprey-windows.exe --sample idle
 ```
 
 `rust-lld.exe` ships with the toolchain, in `lib/rustlib/x86_64-pc-windows-gnu/bin/`, so nothing is installed. Host and target are the same triple here, so cargo also uses the linker setting for build scripts and proc macros, though not the rustflags. rustc infers the same flavor from the name `rust-lld`. Those host artifacts linked with LLD and ran, `serde_derive` among them. Only the `--target` form was tried. Clippy does not link the app, so `cargo clippy --workspace --all-targets -- -D warnings` needs neither setting.

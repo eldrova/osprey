@@ -1,5 +1,5 @@
 //! Sending on Windows: one outgoing transfer, from a drop, a button, a row click or Send To to
-//! its result. The rules are `m2w_ui::send`, tested on the Mac; this module only runs them on
+//! its result. The rules are `osprey_ui::send`, tested on the Mac; this module only runs them on
 //! the UI thread and feeds them from the engine, the preparation thread and the Send To pipe.
 //!
 //! The engine's events, a preparation's answer and paths from the pipe arrive on other
@@ -15,11 +15,11 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 use std::sync::mpsc;
 
-use m2w_core::engine::{Ended, Event};
-use m2w_ui::format::NumberStyle;
-use m2w_ui::panel::{Device, Idle, Panel};
-use m2w_ui::send::{Cancel, Coordinator, Items, Kind, Refusal, Routed};
-use m2w_ui::{Language, preview as rules};
+use osprey_core::engine::{Ended, Event};
+use osprey_ui::format::NumberStyle;
+use osprey_ui::panel::{Device, Idle, Panel};
+use osprey_ui::send::{Cancel, Coordinator, Items, Kind, Refusal, Routed};
+use osprey_ui::{Language, preview as rules};
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::{PostMessageW, WM_APP};
 
@@ -200,7 +200,7 @@ pub fn copy_image(ended: Ended) {
         }
     };
     // The image waits in the slot, so if no thread starts, it still goes back, uncopied.
-    if std::thread::Builder::new().name("m2w-copy-image".into()).spawn(work).is_err() {
+    if std::thread::Builder::new().name("osprey-copy-image".into()).spawn(work).is_err() {
         let mut copying = copying();
         copying.running = false;
         if let Some(ended) = copying.next.take() {
@@ -215,7 +215,7 @@ fn copy_one(ended: &mut Ended, hwnd: HWND) -> bool {
         return false;
     };
     preview::decode_received(&png)
-        .map(|pixels| m2w_ui::clip::to_dibv5(&pixels))
+        .map(|pixels| osprey_ui::clip::to_dibv5(&pixels))
         .is_some_and(|dib| shell::write_picture(hwnd, &dib, &png))
 }
 
@@ -328,7 +328,7 @@ fn prepare(run: u64) {
         };
         post(Message::Prepared { run, kinds, preview, image });
     };
-    if std::thread::Builder::new().name("m2w-prepare".into()).spawn(work).is_err() {
+    if std::thread::Builder::new().name("osprey-prepare".into()).spawn(work).is_err() {
         // No thread: send without a preview, with kinds by name.
         let kinds = with(|send| {
             send.flow.attempt().map(|attempt| Kind::all(&attempt.items, |_| false))
@@ -349,7 +349,7 @@ fn limited_preview(paths: &[PathBuf]) -> Option<Vec<u8>> {
     let path = rules::first_image(paths)?.clone();
     let (sender, receiver) = mpsc::channel();
     std::thread::Builder::new()
-        .name("m2w-preview".into())
+        .name("osprey-preview".into())
         .spawn(move || {
             let _ = sender.send(preview::make(&path));
         })
@@ -369,7 +369,7 @@ fn prepared(run: u64, kinds: Vec<Kind>, preview: Option<Vec<u8>>, image: Option<
         });
         return true;
     }
-    let preview = preview.map(|jpeg| m2w_core::base64::encode(&jpeg));
+    let preview = preview.map(|jpeg| osprey_core::base64::encode(&jpeg));
     loop {
         match discovery::send(attempt.device.key, &attempt.items, preview.clone(), image.clone()) {
             None => {

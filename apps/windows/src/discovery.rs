@@ -2,7 +2,7 @@
 //! `DnsServiceBrowse` and `DnsServiceResolve`. Nothing else is installed, and Bonjour for Windows
 //! is not needed.
 //!
-//! The rules live in `m2w_core::discovery`, tested on the Mac: the TXT record, the peer table,
+//! The rules live in `osprey_core::discovery`, tested on the Mac: the TXT record, the peer table,
 //! the browse bookkeeping, the last known addresses and which look-ups to start. This module only
 //! moves data between them and the OS.
 //!
@@ -21,19 +21,19 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 use std::time::{Duration, Instant};
 
-use m2w_core::discovery::{
+use osprey_core::discovery::{
     self, AdvertiseAction, Advertiser, Browse, Directory, KnownAddresses, ServiceRecord, Target,
     Visibility,
 };
-use m2w_core::engine::{
+use osprey_core::engine::{
     Config, ControlRequest, Controller, Engine, EngineError, Event, PairRequest, SendRequest,
 };
-use m2w_core::send::SendError;
-use m2w_ui::control::device_key;
-use m2w_ui::pair::{self, PairCore, Paired};
-use m2w_ui::panel::{Device, DeviceKind, PairedDevice};
-use m2w_ui::send::{Items, Refusal};
-use m2w_ui::peer::{self, Found};
+use osprey_core::send::SendError;
+use osprey_ui::control::device_key;
+use osprey_ui::pair::{self, PairCore, Paired};
+use osprey_ui::panel::{Device, DeviceKind, PairedDevice};
+use osprey_ui::send::{Items, Refusal};
+use osprey_ui::peer::{self, Found};
 use windows::Win32::Foundation::{DNS_REQUEST_PENDING, HANDLE, HWND, LPARAM, WPARAM};
 use windows::Win32::NetworkManagement::Dns::{
     DNS_QUERY_REQUEST_VERSION1, DNS_RECORDW, DNS_SERVICE_BROWSE_REQUEST,
@@ -54,7 +54,7 @@ use windows::core::{PCWSTR, PWSTR, w};
 pub const WM_DISCOVERY: u32 = WM_APP + 5;
 
 /// Where the app keeps its peer list and last known addresses, under `%LOCALAPPDATA%`.
-const DATA_FOLDER: &str = "Mac2Windows";
+const DATA_FOLDER: &str = "Osprey";
 const ADDRESS_FILE: &str = "addresses.json";
 
 /// A resolve that has not answered by the next panel open is cancelled, so its instance can be
@@ -205,7 +205,7 @@ pub fn start(hwnd: HWND, destination: PathBuf, heif: bool) -> bool {
 }
 
 /// Takes the device off the network and stops the engine, which waits at most
-/// `m2w_core::engine::STOP_WAIT`.
+/// `osprey_core::engine::STOP_WAIT`.
 pub fn stop() {
     let Some(mut state) = DISCOVERY.with(|discovery| discovery.borrow_mut().take()) else {
         return;
@@ -263,7 +263,7 @@ pub fn rows() -> Vec<Device> {
     with_state(|state| state.rows()).unwrap_or_default()
 }
 
-/// The engine's side of pairing and visible mode, for `m2w_ui::pair`.
+/// The engine's side of pairing and visible mode, for `osprey_ui::pair`.
 pub struct Core;
 
 impl PairCore for Core {
@@ -320,7 +320,7 @@ pub fn paired() -> Option<Vec<PairedDevice>> {
             device_id: &peer.device_id,
             name: &peer.name,
             custom_name: peer.custom_name.as_deref(),
-            windows: peer.os == m2w_core::wire::Os::Windows,
+            windows: peer.os == osprey_core::wire::Os::Windows,
             auto_accept: peer.auto_accept,
         })))
     })
@@ -485,8 +485,8 @@ pub struct ControlTarget {
 
 pub fn control_target() -> Option<ControlTarget> {
     with_state(|state| {
-        let seen = m2w_core::discovery::control_target(state.directory.devices())?;
-        let name = m2w_ui::peer::device_name([seen.name.as_str()], &seen.device_id).for_title().isolated();
+        let seen = osprey_core::discovery::control_target(state.directory.devices())?;
+        let name = osprey_ui::peer::device_name([seen.name.as_str()], &seen.device_id).for_title().isolated();
         Some(ControlTarget {
             request: ControlRequest {
                 host: seen.target.host.clone(),
@@ -593,7 +593,7 @@ impl Discovery {
         };
         let rows = self.directory.set_paired(&peers);
         self.browse.prefer(self.directory.paired_ids());
-        if let Some(id) = m2w_core::discovery::advertised_id(device_id) {
+        if let Some(id) = osprey_core::discovery::advertised_id(device_id) {
             self.directory.look_up_again(id, &mut self.engine);
         }
         rows
@@ -610,13 +610,13 @@ impl Discovery {
             device_id: &seen.device_id,
             name: &seen.name,
             model: &seen.model,
-            windows: seen.os == m2w_core::wire::Os::Windows,
+            windows: seen.os == osprey_core::wire::Os::Windows,
             paired: seen.paired,
         }))
     }
 
     /// Carries out what the advertiser asks, and whatever a refusal leads to: registers
-    /// `<id>._mac2win._tcp.local` on the engine's port with `v`, `id` and `vis`, or takes a
+    /// `<id>._osprey._tcp.local` on the engine's port with `v`, `id` and `vis`, or takes a
     /// request off the network. A request stays among `registrations` until the process ends.
     fn advertise(&mut self, mut action: Option<AdvertiseAction>) {
         while let Some(next) = action.take() {

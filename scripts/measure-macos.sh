@@ -66,8 +66,8 @@ fi
 [ -f "$DOC" ] || fail "$DOC is missing"
 
 # The core's limit, read from the source so this check follows any change to it.
-backlog_expr=$(sed -n 's/^const MAX_BACKLOG: usize = \([0-9 *]*\);$/\1/p' crates/m2w-core/src/engine.rs)
-[ -n "$backlog_expr" ] || fail "MAX_BACKLOG not found in crates/m2w-core/src/engine.rs"
+backlog_expr=$(sed -n 's/^const MAX_BACKLOG: usize = \([0-9 *]*\);$/\1/p' crates/osprey-core/src/engine.rs)
+[ -n "$backlog_expr" ] || fail "MAX_BACKLOG not found in crates/osprey-core/src/engine.rs"
 BACKLOG=$(($backlog_expr))
 
 # Allocated blocks, and the sum of the files' own sizes, as Finder counts them.

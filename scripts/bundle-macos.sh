@@ -1,7 +1,7 @@
 #!/bin/sh
 # Build dist/Osprey.app from a release build, with an ad-hoc signature.
 #
-# The bundle shows as Osprey, while its id (com.eldrova.mac2windows) and executable (Mac2Windows)
+# The bundle shows as Osprey, while its id (com.eldrova.osprey) and executable (Osprey)
 # keep the old name, because Keychain access, privacy grants, the login item and the Finder
 # service hang on them.
 set -eu
@@ -12,16 +12,13 @@ cd "$ROOT"
 scripts/build-macos.sh release
 
 APP=dist/Osprey.app
-BINARY=$(swift build --package-path apps/macos -c release --show-bin-path)/Mac2Windows
+BINARY=$(swift build --package-path apps/macos -c release --show-bin-path)/Osprey
 
 rm -rf "$APP"
-# The bundle before the rename to Osprey. Only one bundle with this id may exist on the Mac, or
-# LaunchServices may start the wrong copy.
-rm -rf dist/Mac2Windows.app
 mkdir -p "$APP/Contents/MacOS"
-cp "$BINARY" "$APP/Contents/MacOS/Mac2Windows"
+cp "$BINARY" "$APP/Contents/MacOS/Osprey"
 # The linker's debug map names every object file by its absolute path, so a shared bundle drops it.
-strip -S "$APP/Contents/MacOS/Mac2Windows"
+strip -S "$APP/Contents/MacOS/Osprey"
 cp apps/macos/Resources/Info.plist "$APP/Contents/Info.plist"
 plutil -lint "$APP/Contents/Info.plist"
 

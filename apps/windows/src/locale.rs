@@ -1,7 +1,7 @@
 //! The system's language and number settings. Windows-only, so it type-checks here but never
-//! runs. The rules that use these values live in `m2w-ui`, with their tests.
+//! runs. The rules that use these values live in `osprey-ui`, with their tests.
 
-use m2w_ui::{Language, NumberStyle};
+use osprey_ui::{Language, NumberStyle};
 use windows::Win32::Globalization::{
     GetLocaleInfoEx, GetUserPreferredUILanguages, LOCALE_SDECIMAL, LOCALE_SGROUPING,
     LOCALE_STHOUSAND, MUI_LANGUAGE_NAME,

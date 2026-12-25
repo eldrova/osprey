@@ -1,7 +1,7 @@
 //! Keyboard and mouse control of a paired Mac (docs/protocol.md section 5.11): Ctrl+F1 starts
 //! it and Ctrl+F1 ends it.
 //!
-//! The rules live in `m2w_core::input::Capture` and `m2w_core::discovery::control_target`. This
+//! The rules live in `osprey_core::input::Capture` and `osprey_core::discovery::control_target`. This
 //! module only feeds them: a hot key on the window, and while a session runs, low-level keyboard
 //! and mouse hooks on a thread of their own, whose procedures look the key up, queue the event
 //! and return, because Windows removes a hook that runs past `LowLevelHooksTimeout`.
@@ -23,10 +23,10 @@ use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 use std::sync::mpsc;
 use std::thread::{self, JoinHandle};
 
-use m2w_core::engine::{Controller, Event};
-use m2w_core::input::{self, Button, Capture, InputEvent, KeyAction};
-use m2w_ui::Key;
-use m2w_ui::Language;
+use osprey_core::engine::{Controller, Event};
+use osprey_core::input::{self, Button, Capture, InputEvent, KeyAction};
+use osprey_ui::Key;
+use osprey_ui::Language;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromPoint};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
@@ -278,7 +278,7 @@ thread_local! {
 fn start_hooks(controller: Controller, capture: Capture, anchor: POINT) -> Option<Hooks> {
     let (ready, installed) = mpsc::channel();
     let join = thread::Builder::new()
-        .name("m2w-control-hooks".to_owned())
+        .name("osprey-control-hooks".to_owned())
         .spawn(move || run_hooks(HookState { controller, capture, anchor }, &ready))
         .ok()?;
     match installed.recv() {

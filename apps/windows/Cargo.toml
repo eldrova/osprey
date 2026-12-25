@@ -1,13 +1,13 @@
 [package]
-name = "m2w-windows"
+name = "osprey-windows"
 version = "1.0.0"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
 
 [dependencies]
-m2w-core = { path = "../../crates/m2w-core" }
-m2w-ui = { path = "../../crates/m2w-ui" }
+osprey-core = { path = "../../crates/osprey-core" }
+osprey-ui = { path = "../../crates/osprey-ui" }
 
 [target."cfg(windows)".dependencies]
 # Already in the tree through `windows`: Direct2D takes its Matrix3x2 and Vector2.

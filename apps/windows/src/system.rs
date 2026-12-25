@@ -1,11 +1,11 @@
 //! Values the tray host reads from Windows: the themes, the accent, the effects switches and a
-//! clock. The rules that use them live in `m2w_ui::tray` and `m2w_ui::look`, with their tests.
+//! clock. The rules that use them live in `osprey_ui::tray` and `osprey_ui::look`, with their tests.
 
 use std::ffi::c_void;
 
-use m2w_ui::display::Color;
-use m2w_ui::look::{Accent, Look};
-use m2w_ui::tray::Theme;
+use osprey_ui::display::Color;
+use osprey_ui::look::{Accent, Look};
+use osprey_ui::tray::Theme;
 use windows::UI::ViewManagement::{UIColorType, UISettings};
 use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW};
 use windows::Win32::System::SystemInformation::GetTickCount64;

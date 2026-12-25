@@ -3,7 +3,7 @@
 
 use std::ffi::c_void;
 
-use m2w_ui::tray::{self, PANEL_MARGIN, PANEL_WIDTH, Rect, Screen, Taskbar, Theme};
+use osprey_ui::tray::{self, PANEL_MARGIN, PANEL_WIDTH, Rect, Screen, Taskbar, Theme};
 use windows::Win32::Foundation::{HWND, POINT, RECT};
 use windows::Win32::Graphics::Dwm::{
     DWMSBT_NONE, DWMSBT_TRANSIENTWINDOW, DWMWA_SYSTEMBACKDROP_TYPE, DWMWA_USE_IMMERSIVE_DARK_MODE,

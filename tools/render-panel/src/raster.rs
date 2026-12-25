@@ -3,11 +3,11 @@
 
 use std::path::Path;
 
-use m2w_ui::display::{self, Bounds, DisplayList, Font, Item, Measure, Weight};
-use m2w_ui::draw;
-use m2w_ui::glyph::{Cap, Glyph, Part, VIEW_BOX};
-use m2w_ui::panel::Palette;
-use m2w_ui::tray::Theme;
+use osprey_ui::display::{self, Bounds, DisplayList, Font, Item, Measure, Weight};
+use osprey_ui::draw;
+use osprey_ui::glyph::{Cap, Glyph, Part, VIEW_BOX};
+use osprey_ui::panel::Palette;
+use osprey_ui::tray::Theme;
 use tiny_skia::{
     Color, FillRule, GradientStop, LineCap, LineJoin, LinearGradient, Paint, Path as SkPath,
     PathBuilder, Pixmap, Point, Rect, SpreadMode, Stroke, StrokeDash, Transform,

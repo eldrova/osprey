@@ -1,10 +1,10 @@
 //! Open at login: the current user's Run key, and Task Manager's `StartupApproved` value that can
-//! turn the entry off. The rules are `m2w_ui::startup`'s; this only reads and writes the values.
+//! turn the entry off. The rules are `osprey_ui::startup`'s; this only reads and writes the values.
 //! Nothing here asks for elevation, since both keys belong to the current user.
 
 use std::ffi::c_void;
 
-use m2w_ui::startup;
+use osprey_ui::startup;
 use windows::Win32::System::Registry::{
     HKEY_CURRENT_USER, REG_SZ, RRF_RT_REG_BINARY, RRF_RT_REG_SZ, RegDeleteKeyValueW, RegGetValueW,
     RegSetKeyValueW,

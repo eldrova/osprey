@@ -2,7 +2,7 @@
 # Compares raw TCP with a full session over loopback, and appends the result to
 # docs/measurements.md with the date and commit.
 #
-# tools/m2w-bench sends one 1 GiB file per run, five rounds of raw TCP file to file, a session
+# tools/osprey-bench sends one 1 GiB file per run, five rounds of raw TCP file to file, a session
 # and raw TCP memory to memory, on 127.0.0.1 only. The file and every copy live in a new folder
 # under the temp folder, and the bench removes it when it ends, however it ends. The run is
 # bounded twice: the bench stops itself after LIMIT seconds, and an alarm ends it 20 s later.
@@ -39,12 +39,12 @@ done
 mkdir -p "$OUT"
 
 if [ "$BUILD" = yes ]; then
-    cargo build --release -p m2w-bench >"$OUT/build.log" 2>&1 || {
+    cargo build --release -p osprey-bench >"$OUT/build.log" 2>&1 || {
         echo "measure-throughput: build failed, see $OUT/build.log" >&2
         exit 2
     }
 fi
-BENCH="$ROOT/target/release/m2w-bench"
+BENCH="$ROOT/target/release/osprey-bench"
 [ -x "$BENCH" ] || { echo "measure-throughput: $BENCH is missing" >&2; exit 2; }
 
 load_before=$(sysctl -n vm.loadavg | tr -d '{}' | awk '{print $1", "$2", "$3}')

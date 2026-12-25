@@ -1,5 +1,5 @@
-//! Draws an `m2w_ui` display list into the flyout with Direct2D, and measures and draws its text
-//! with DirectWrite. The rules for edges, outlines, tiles and baselines come from `m2w_ui::draw`,
+//! Draws an `osprey_ui` display list into the flyout with Direct2D, and measures and draws its text
+//! with DirectWrite. The rules for edges, outlines, tiles and baselines come from `osprey_ui::draw`,
 //! which `tools/render-panel` follows too, so the PNGs on the Mac show what this draws.
 //!
 //! The render target works in DIPs at the window's DPI, so Direct2D scales everything, and
@@ -9,11 +9,11 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use m2w_ui::Language;
-use m2w_ui::display::{self, Bounds, Color, DisplayList, Font, Item, Measure, Weight};
-use m2w_ui::draw::{self, Metrics};
-use m2w_ui::glyph::{Cap, Glyph, Part, VIEW_BOX};
-use m2w_ui::preview::Pixels;
+use osprey_ui::Language;
+use osprey_ui::display::{self, Bounds, Color, DisplayList, Font, Item, Measure, Weight};
+use osprey_ui::draw::{self, Metrics};
+use osprey_ui::glyph::{Cap, Glyph, Part, VIEW_BOX};
+use osprey_ui::preview::Pixels;
 use windows::Win32::Foundation::{D2DERR_RECREATE_TARGET, HWND, RECT};
 use windows::Win32::Graphics::Direct2D::Common::{
     D2D_RECT_F, D2D_SIZE_U, D2D1_ALPHA_MODE_PREMULTIPLIED, D2D1_COLOR_F, D2D1_FIGURE_BEGIN_HOLLOW,
@@ -754,7 +754,7 @@ impl Measure for Fonts {
 
 /// A width for when DirectWrite has none: about half an em per character.
 fn rough_width(text: &str, font: Font) -> f32 {
-    let drawn = text.chars().filter(|c| !m2w_ui::display::is_format_control(*c)).count();
+    let drawn = text.chars().filter(|c| !osprey_ui::display::is_format_control(*c)).count();
     drawn as f32 * font.size * 0.55
 }
 

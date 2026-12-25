@@ -1,24 +1,24 @@
 //! The JPEG thumbnail of an Ask, made with WIC. The sizes, the qualities, the orientation and
-//! the pixel work are `m2w_ui::preview`, tested on the Mac. This decodes the file's first
+//! the pixel work are `osprey_ui::preview`, tested on the Mac. This decodes the file's first
 //! frame, scales it, turns it upright, draws it on white and encodes the pixels alone, so no
 //! metadata reaches a peer before an accept.
 //!
 //! It runs on a thread of its own, with its own COM apartment, never on the UI thread.
 //!
 //! `decode_incoming` goes the other way, for a peer's preview on the Incoming state: on the UI
-//! thread, through the JPEG decoder alone, within `m2w_ui::preview`'s size limits.
+//! thread, through the JPEG decoder alone, within `osprey_ui::preview`'s size limits.
 //!
 //! A clipboard picture goes through here too: `picture` makes the PNG the core sends and the
 //! Ask's preview, on the preparation thread, and `decode_received` reads a peer's PNG through
-//! the PNG decoder alone, after `m2w_core::png::check`, on a thread of its own.
+//! the PNG decoder alone, after `osprey_core::png::check`, on a thread of its own.
 
 use std::ffi::c_void;
 use std::os::windows::ffi::OsStrExt;
 use std::path::Path;
 
-use m2w_ui::clip;
-use m2w_ui::preview::{self, LARGEST, Pixels, QUALITIES, SIDES};
-use m2w_ui::send::Picture;
+use osprey_ui::clip;
+use osprey_ui::preview::{self, LARGEST, Pixels, QUALITIES, SIDES};
+use osprey_ui::send::Picture;
 use windows::Win32::Foundation::GENERIC_READ;
 use windows::Win32::Graphics::Imaging::{
     CLSID_WICImagingFactory, CLSID_WICJpegDecoder, CLSID_WICPngDecoder, GUID_ContainerFormatJpeg,
@@ -285,7 +285,7 @@ pub struct Made {
 }
 
 /// What a clipboard picture sends: the PNG for the core, and the Ask's JPEG preview when one
-/// fits. None when WIC cannot read or write it, or the PNG fails `m2w_core::png::check`, as an
+/// fits. None when WIC cannot read or write it, or the PNG fails `osprey_core::png::check`, as an
 /// image over its limits does. It runs on the preparation thread, with no time limit: the
 /// picture is in memory, not on a slow disk.
 pub fn picture(picture: &Picture) -> Option<Made> {
@@ -296,7 +296,7 @@ pub fn picture(picture: &Picture) -> Option<Made> {
         // SAFETY: balances the initialization above, after every COM object was dropped.
         unsafe { CoUninitialize() };
     }
-    made.filter(|made| m2w_core::png::check(&made.png).is_ok())
+    made.filter(|made| osprey_core::png::check(&made.png).is_ok())
 }
 
 fn make_picture(picture: &Picture) -> Result<Option<Made>> {
@@ -305,7 +305,7 @@ fn make_picture(picture: &Picture) -> Result<Option<Made>> {
         unsafe { CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER) }?;
     match picture {
         Picture::Png(bytes) => {
-            if m2w_core::png::check(bytes).is_err() {
+            if osprey_core::png::check(bytes).is_err() {
                 return Ok(None);
             }
             // The stream reads `bytes`, which the caller holds past every object here.
@@ -386,13 +386,13 @@ fn encode_png(
         frame.Commit()?;
         encoder.Commit()?;
     }
-    stream_bytes(&stream, m2w_core::wire::MAX_IMAGE_SIZE as usize)
+    stream_bytes(&stream, osprey_core::wire::MAX_IMAGE_SIZE as usize)
 }
 
 /// A peer's PNG as straight BGRA for the clipboard, or None when it fails
-/// `m2w_core::png::check` or the PNG decoder refuses it. Runs on a thread of its own.
+/// `osprey_core::png::check` or the PNG decoder refuses it. Runs on a thread of its own.
 pub fn decode_received(png: &[u8]) -> Option<clip::Pixels> {
-    m2w_core::png::check(png).ok()?;
+    osprey_core::png::check(png).ok()?;
     // SAFETY: once on this thread, which is the copy's own, before any COM use on it.
     let initialized = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) }.is_ok();
     let pixels = decode_png(png).ok().flatten();
@@ -413,7 +413,7 @@ fn decode_png(png: &[u8]) -> Result<Option<clip::Pixels>> {
     unsafe { frame.GetSize(&mut width, &mut height) }?;
     // The header said these, and the frame must agree before its pixels are made, in case a
     // decoder ever reads another size than the first IHDR's.
-    let header = m2w_core::png::check(png).ok();
+    let header = osprey_core::png::check(png).ok();
     if header.is_none_or(|header| (header.width, header.height) != (width, height)) {
         return Ok(None);
     }
@@ -467,7 +467,7 @@ mod tests {
         for alpha in [false, true] {
             let source = pixels(alpha);
             let made = picture(&Picture::Pixels(Arc::new(source.clone()))).expect("a PNG");
-            let header = m2w_core::png::check(&made.png).expect("a header the core takes");
+            let header = osprey_core::png::check(&made.png).expect("a header the core takes");
             assert_eq!((header.width, header.height), (40, 30));
             assert_eq!(made.png[25], if alpha { 6 } else { 2 }, "RGBA only with alpha");
             assert!(made.preview.as_ref().is_some_and(|jpeg| jpeg.starts_with(&[0xFF, 0xD8])));
@@ -488,7 +488,7 @@ mod tests {
     #[test]
     fn what_is_no_whole_png_is_refused() {
         // Passes the header check, has no image data.
-        let header = m2w_core::png::header_for_tests(4, 4);
+        let header = osprey_core::png::header_for_tests(4, 4);
         assert!(decode_received(&header).is_none());
         assert!(picture(&Picture::Png(Arc::from(header))).is_none());
         // A JPEG never reaches a decoder WIC would pick by its bytes.
@@ -496,7 +496,7 @@ mod tests {
         assert!(decode_received(&jpeg).is_none());
         // Over the core's limits, refused before WIC sees it.
         let mut png = picture(&Picture::Pixels(Arc::new(pixels(false)))).unwrap().png;
-        png[16..20].copy_from_slice(&(m2w_core::png::MAX_SIDE + 1).to_be_bytes());
+        png[16..20].copy_from_slice(&(osprey_core::png::MAX_SIDE + 1).to_be_bytes());
         assert!(decode_received(&png).is_none());
     }
 }

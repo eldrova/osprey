@@ -12,7 +12,7 @@ set -eu
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 APP=${1:-$ROOT/dist/Osprey.app}
-CHROME=${M2W_CHROME:-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}
+CHROME=${OSPREY_CHROME:-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}
 DMGBUILD_VERSION=1.6.5
 
 fail() {
@@ -21,7 +21,7 @@ fail() {
 }
 
 [ -d "$APP" ] || fail "no app at $APP; run scripts/bundle-macos.sh first"
-[ -x "$CHROME" ] || fail "no Chrome at $CHROME; set M2W_CHROME"
+[ -x "$CHROME" ] || fail "no Chrome at $CHROME; set OSPREY_CHROME"
 codesign --verify --deep --strict "$APP" || fail "$APP does not verify"
 VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist")
 OUT="$ROOT/dist/Osprey-$VERSION.dmg"

@@ -1,14 +1,14 @@
 //! Windows Firewall through `INetFwPolicy2`. Reading needs no elevation: which network profiles
 //! are in use, each profile's settings, and the rules for this program. That runs on a worker
-//! thread, since a PC can hold hundreds of rules, and posts what `m2w_ui::network::warning` makes
+//! thread, since a PC can hold hundreds of rules, and posts what `osprey_ui::network::warning` makes
 //! of it as a number. Adding the app's rule needs elevation: `elevate` starts a copy of this
 //! program with `network::ADD_RULE_ARG` through the `runas` verb, so Windows asks the person, and
 //! that copy runs `add_rule` and exits. `ShellExecuteExW` waits for the consent prompt, so it runs
-//! on a worker thread too. The decisions are `m2w_ui::network`'s.
+//! on a worker thread too. The decisions are `osprey_ui::network`'s.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use m2w_ui::network::{
+use osprey_ui::network::{
     self, Firewall, PROFILE_DOMAIN, PROFILE_PRIVATE, PROFILE_PUBLIC, PROTOCOL_TCP, ProfileState,
     Profiles, REMOTE_ADDRESSES, RULE_NAME, Rule, Warning,
 };
@@ -107,7 +107,7 @@ pub fn check(hwnd: HWND) {
         return;
     }
     let window = hwnd.0 as isize;
-    let spawned = std::thread::Builder::new().name("m2w-firewall".to_owned()).spawn(move || {
+    let spawned = std::thread::Builder::new().name("osprey-firewall".to_owned()).spawn(move || {
         let value = match read() {
             (profiles, firewall, Some(program)) => {
                 match network::warning(profiles, firewall.as_ref(), &program) {
@@ -228,7 +228,7 @@ pub fn elevate(hwnd: HWND) {
         return;
     }
     let window = hwnd.0 as isize;
-    let spawned = std::thread::Builder::new().name("m2w-elevate".to_owned()).spawn(move || {
+    let spawned = std::thread::Builder::new().name("osprey-elevate".to_owned()).spawn(move || {
         let result = run_elevated(window);
         ELEVATING.store(false, Ordering::Release);
         post(window, ELEVATED, result);

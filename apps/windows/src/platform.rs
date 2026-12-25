@@ -12,28 +12,28 @@
 //! visible mode is on, which ends them (`pairing`): neither the engine nor the OS says when
 //! they run out. Idle, no timer is armed.
 //!
-//! The pointer and keyboard rules live in `m2w_ui::control`, and the panel lists its controls
+//! The pointer and keyboard rules live in `osprey_ui::control`, and the panel lists its controls
 //! with their roles and names, which `uia` exposes to UI Automation.
 //!
 //! The flyout closes when it loses the focus, but a press in another window that may start a
-//! drag to it waits for its release (`m2w_ui::tray::Linger`). Only while it waits, or while the
+//! drag to it waits for its release (`osprey_ui::tray::Linger`). Only while it waits, or while the
 //! flyout shows without the focus, does the window ask for raw mouse button input.
 
 use std::cell::{Cell, RefCell};
 use std::ffi::{OsStr, OsString};
 use std::path::PathBuf;
 
-use m2w_core::engine::Event;
-use m2w_ui::control::{self, ControlId, Interaction, Node, Response};
-use m2w_ui::display::Color;
-use m2w_ui::draw::{self, Frame};
-use m2w_ui::look::Look;
-use m2w_ui::network::{self, FirstRun, Warning};
-use m2w_ui::panel::{self, Context, Device, DeviceStatus, Idle, PairPhase, Palette, Panel, Wheel};
-use m2w_ui::receive::{APP_ID, Change as Received};
-use m2w_ui::send::{Items, Routed};
-use m2w_ui::tray::{self, Change, Linger, Theme, Toggle};
-use m2w_ui::{Key, Language, NumberStyle, sendto};
+use osprey_core::engine::Event;
+use osprey_ui::control::{self, ControlId, Interaction, Node, Response};
+use osprey_ui::display::Color;
+use osprey_ui::draw::{self, Frame};
+use osprey_ui::look::Look;
+use osprey_ui::network::{self, FirstRun, Warning};
+use osprey_ui::panel::{self, Context, Device, DeviceStatus, Idle, PairPhase, Palette, Panel, Wheel};
+use osprey_ui::receive::{APP_ID, Change as Received};
+use osprey_ui::send::{Items, Routed};
+use osprey_ui::tray::{self, Change, Linger, Theme, Toggle};
+use osprey_ui::{Key, Language, NumberStyle, sendto};
 use windows::Win32::Foundation::{
     CloseHandle, COLORREF, ERROR_ALREADY_EXISTS, GetLastError, HANDLE, HWND, LPARAM, LRESULT,
     RECT, WPARAM,
@@ -95,9 +95,9 @@ use crate::{
 };
 
 /// The flyout's window class. A second launch finds the first instance's window by it.
-const CLASS: PCWSTR = w!("Mac2Windows.Flyout");
+const CLASS: PCWSTR = w!("Osprey.Flyout");
 /// Held for the life of the process. `Local\` makes it one instance per signed-in user.
-const INSTANCE_MUTEX: PCWSTR = w!("Local\\Mac2Windows.Instance");
+const INSTANCE_MUTEX: PCWSTR = w!("Local\\Osprey.Instance");
 /// Tray icon messages, in the `NOTIFYICON_VERSION_4` form.
 const WM_TRAY: u32 = WM_APP + 1;
 /// A second launch asks the running instance to open its flyout.
@@ -1977,7 +1977,7 @@ fn make_icon() -> Option<HICON> {
 fn update_ring(hwnd: HWND) {
     // A running send keeps the ring, as it did before receives had numbers; a receive fills it
     // when no send runs.
-    let step = sending::ring().or_else(receiving::ring).map(m2w_ui::icon::ring_step);
+    let step = sending::ring().or_else(receiving::ring).map(osprey_ui::icon::ring_step);
     if STATE.with(|state| state.ring.replace(step)) == step {
         return;
     }
@@ -2092,7 +2092,7 @@ struct Laid {
 fn relayout(hwnd: HWND) -> Option<Laid> {
     let (language, look) = STATE.with(|state| (state.language.get(), state.look.get()));
     let (laid, elements_changed) = with_view(|view| {
-        let measure: &dyn m2w_ui::display::Measure = match &view.renderer {
+        let measure: &dyn osprey_ui::display::Measure = match &view.renderer {
             Some(renderer) => renderer.measure(),
             None => &Rough,
         };

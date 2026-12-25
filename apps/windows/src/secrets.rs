@@ -1,12 +1,12 @@
 //! The device's private key and certificate, sealed with DPAPI for the signed-in user.
 //!
-//! The file rules live in `m2w_core::store::ProtectedFileStore`, tested on the Mac: one file
+//! The file rules live in `osprey_core::store::ProtectedFileStore`, tested on the Mac: one file
 //! per secret, only a missing file reads as nothing saved, a value that does not open is an
 //! error and is never replaced. This module only seals and opens bytes.
 
 use std::path::Path;
 
-use m2w_core::store::{ProtectedFileStore, Protector, StoreError};
+use osprey_core::store::{ProtectedFileStore, Protector, StoreError};
 use windows::Win32::Foundation::{HLOCAL, LocalFree};
 use windows::Win32::Security::Cryptography::{
     CRYPT_INTEGER_BLOB, CRYPTPROTECT_UI_FORBIDDEN, CryptProtectData, CryptUnprotectData,
@@ -15,7 +15,7 @@ use windows::core::w;
 
 /// Mixed into every seal, so another program of this user that calls DPAPI without it cannot
 /// open the key by accident. It is no secret: DPAPI's protection is the user's own key.
-const ENTROPY: &[u8] = b"Mac2Windows device identity v1";
+const ENTROPY: &[u8] = b"Osprey device identity v1";
 
 /// The folder of sealed files, under the app's data folder.
 const FOLDER: &str = "secrets";
@@ -59,7 +59,7 @@ impl Protector for Dpapi {
         let mut out = CRYPT_INTEGER_BLOB::default();
         // SAFETY: valid input blobs that outlive the call, and an out blob DPAPI fills.
         unsafe {
-            CryptProtectData(&input, w!("Mac2Windows"), Some(&entropy), None, None,
+            CryptProtectData(&input, w!("Osprey"), Some(&entropy), None, None,
                 CRYPTPROTECT_UI_FORBIDDEN, &mut out)
         }
         .map_err(|err| StoreError::Platform(format!("CryptProtectData: {err}")))?;

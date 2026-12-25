@@ -1,9 +1,9 @@
 //! The notification area icon. Windows asks for the icon at the taskbar's scale, so it is drawn
-//! from `m2w_ui::icon` at that size, in the taskbar theme's ink.
+//! from `osprey_ui::icon` at that size, in the taskbar theme's ink.
 
 use std::ffi::c_void;
 
-use m2w_ui::tray::Theme;
+use osprey_ui::tray::Theme;
 use windows::Win32::Foundation::{HWND, RECT};
 use windows::Win32::Graphics::Gdi::{
     BI_RGB, BITMAPINFO, BITMAPINFOHEADER, CreateBitmap, CreateDIBSection, DIB_RGB_COLORS,
@@ -77,7 +77,7 @@ pub fn balloon(hwnd: HWND, text: &str) {
     for (slot, unit) in data.szInfo.iter_mut().zip(text.encode_utf16().take(255)) {
         *slot = unit;
     }
-    for (slot, unit) in data.szInfoTitle.iter_mut().zip(m2w_ui::PRODUCT.encode_utf16()) {
+    for (slot, unit) in data.szInfoTitle.iter_mut().zip(osprey_ui::PRODUCT.encode_utf16()) {
         *slot = unit;
     }
     // SAFETY: `data` is a filled NOTIFYICONDATAW with its size set.
@@ -103,7 +103,7 @@ pub fn rect(hwnd: HWND) -> Option<RECT> {
     unsafe { Shell_NotifyIconGetRect(&identifier) }.ok()
 }
 
-/// A transfer's ring on the icon: the step out of `m2w_ui::icon::RING_STEPS`, and its colours.
+/// A transfer's ring on the icon: the step out of `osprey_ui::icon::RING_STEPS`, and its colours.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Ring {
     pub step: u32,
@@ -122,15 +122,15 @@ pub fn make_icon(theme: Theme, ring: Option<Ring>) -> Option<HICON> {
     // SAFETY: no pointers.
     let size = unsafe { GetSystemMetricsForDpi(SM_CXSMICON, dpi) }.clamp(16, 256);
     let pixels = match ring {
-        None => m2w_ui::icon::bgra(size as u32, theme.ink()),
-        Some(ring) => m2w_ui::icon::bgra_busy(size as u32, theme.ink(), ring.accent, ring.track, ring.step),
+        None => osprey_ui::icon::bgra(size as u32, theme.ink()),
+        Some(ring) => osprey_ui::icon::bgra_busy(size as u32, theme.ink(), ring.accent, ring.track, ring.step),
     };
 
     let info = BITMAPINFO {
         bmiHeader: BITMAPINFOHEADER {
             biSize: size_of::<BITMAPINFOHEADER>() as u32,
             biWidth: size,
-            // Negative: rows run from the top, as `m2w_ui::icon` writes them.
+            // Negative: rows run from the top, as `osprey_ui::icon` writes them.
             biHeight: -size,
             biPlanes: 1,
             biBitCount: 32,

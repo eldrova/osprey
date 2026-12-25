@@ -6,7 +6,7 @@
 //! the target let go, as on a hide. Then the factory goes, then one working-set trim. Each step
 //! reads private bytes, working set and whether the graphics driver's DLLs are loaded.
 //!
-//! `cargo run --release -p m2w-windows --example d2d_probe --target $M2W_TARGET`
+//! `cargo run --release -p osprey-windows --example d2d_probe --target $OSPREY_TARGET`
 
 #[cfg(not(windows))]
 fn main() {
@@ -118,11 +118,11 @@ mod probe {
             let class = WNDCLASSW {
                 lpfnWndProc: Some(procedure),
                 hInstance: instance.into(),
-                lpszClassName: w!("M2WD2DProbe"),
+                lpszClassName: w!("OspreyD2DProbe"),
                 ..Default::default()
             };
             RegisterClassW(&class);
-            CreateWindowExW(WINDOW_EX_STYLE(0), w!("M2WD2DProbe"), w!(""), WS_POPUP, 0, 0, 340, 312, None, None, Some(instance.into()), None)
+            CreateWindowExW(WINDOW_EX_STYLE(0), w!("OspreyD2DProbe"), w!(""), WS_POPUP, 0, 0, 340, 312, None, None, Some(instance.into()), None)
                 .expect("window")
         };
         read("hidden window");

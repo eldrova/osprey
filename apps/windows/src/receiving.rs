@@ -1,5 +1,5 @@
 //! Receiving on Windows: every Ask, running receive and result, from the engine's events to a
-//! person's answer. The rules are `m2w_ui::receive`, tested on the Mac; this module holds its
+//! person's answer. The rules are `osprey_ui::receive`, tested on the Mac; this module holds its
 //! state on the UI thread, decodes a peer's preview, and reads the receive folder setting.
 //!
 //! The engine's events reach it through the `sending` queue, which never drops one and keeps
@@ -10,13 +10,13 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use m2w_core::engine::{Ended, IncomingAsk};
-use m2w_core::wire::Trust;
-use m2w_ui::preview::Pixels;
-use m2w_ui::receive::{self, Ask, AskItem, Change, Ending, Flow, Folder, IncomingModel};
-use m2w_ui::send::Coordinator;
-use m2w_ui::{Language, NumberStyle};
-use m2w_ui::panel::{DeviceKind, Panel};
+use osprey_core::engine::{Ended, IncomingAsk};
+use osprey_core::wire::Trust;
+use osprey_ui::preview::Pixels;
+use osprey_ui::receive::{self, Ask, AskItem, Change, Ending, Flow, Folder, IncomingModel};
+use osprey_ui::send::Coordinator;
+use osprey_ui::{Language, NumberStyle};
+use osprey_ui::panel::{DeviceKind, Panel};
 
 use crate::preview;
 
@@ -99,7 +99,7 @@ pub fn ask(ask: IncomingAsk, auto: bool, kind: Option<DeviceKind>, now: u64) -> 
     let pixels = ask
         .preview_jpeg
         .as_deref()
-        .and_then(m2w_core::base64::decode)
+        .and_then(osprey_core::base64::decode)
         .and_then(|jpeg| preview::decode_incoming(&jpeg));
     let model = IncomingModel::new(&Ask {
         id: ask.id,

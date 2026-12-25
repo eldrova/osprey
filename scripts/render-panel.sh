@@ -1,5 +1,5 @@
 #!/bin/sh
-# Render one Windows panel state to PNG from the shared m2w-ui display list.
+# Render one Windows panel state to PNG from the shared osprey-ui display list.
 #
 #   scripts/render-panel.sh <state> <light|dark> [--lang tr|en] [--scale N] [--out PATH]
 #       [--hover ID] [--pressed ID] [--focus ID] [--motion reduce] [--accent RRGGBB]

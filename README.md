@@ -151,10 +151,10 @@ From then on the two find each other on their own. To send, drop something on th
 
 ## Uninstall
 
-- **Windows:** go to Settings › Apps › Installed apps › Osprey › Uninstall. The uninstaller removes the Start menu and Send to entries and the login item. It then asks whether to delete Osprey's data as well: the device identity, pairings and settings. To remove the firewall rule too, open *Windows Defender Firewall with Advanced Security* › Inbound Rules and delete **Mac2Windows**.
-- **macOS:** right-click the menu bar icon and choose **Quit Osprey**, then delete Osprey from Applications. To remove its data as well, delete `~/Library/Application Support/Mac2Windows`, and in Keychain Access delete the items named `com.eldrova.mac2windows`.
+- **Windows:** go to Settings › Apps › Installed apps › Osprey › Uninstall. The uninstaller removes the Start menu and Send to entries and the login item. It then asks whether to delete Osprey's data as well: the device identity, pairings and settings. To remove the firewall rule too, open *Windows Defender Firewall with Advanced Security* › Inbound Rules and delete **Osprey**.
+- **macOS:** right-click the menu bar icon and choose **Quit Osprey**, then delete Osprey from Applications. To remove its data as well, delete `~/Library/Application Support/Osprey`, and in Keychain Access delete the items named `com.eldrova.osprey`.
 
-Mac2Windows was Osprey's working name, and it is still the name of the data folders and the firewall rule.
+Osprey was Osprey's working name, and it is still the name of the data folders and the firewall rule.
 
 ## Good to know
 
@@ -175,16 +175,16 @@ Osprey is open source. The shared core is Rust; the Mac app is Swift and AppKit,
 
 | Folder | What it holds |
 |---|---|
-| `crates/m2w-core` | Protocol, TLS, pairing, path checks, sending, receiving and the engine both apps run |
-| `crates/m2w-ffi` | The C interface the Mac app calls (`include/m2w.h`) |
-| `crates/m2w-ui` | The Windows panel's logic, layout and strings, testable on any system |
+| `crates/osprey-core` | Protocol, TLS, pairing, path checks, sending, receiving and the engine both apps run |
+| `crates/osprey-ffi` | The C interface the Mac app calls (`include/osprey.h`) |
+| `crates/osprey-ui` | The Windows panel's logic, layout and strings, testable on any system |
 | `apps/macos` | The menu bar app (Swift Package) |
 | `apps/windows` | The tray app |
 | `strings/` | Every user-visible string, in English and Turkish |
 | `docs/protocol.md` | The wire protocol |
 | `tools/` | Development tools: a throughput bench and a panel renderer |
 
-You need Rust (stable). On the Mac, Xcode with Swift 6.2 or later. For Windows builds, [zig](https://ziglang.org) as the C compiler, on `PATH` or in `M2W_ZIG`.
+You need Rust (stable). On the Mac, Xcode with Swift 6.2 or later. For Windows builds, [zig](https://ziglang.org) as the C compiler, on `PATH` or in `OSPREY_ZIG`.
 
 ```sh
 # Checks for the shared code, from the repository root
@@ -203,7 +203,7 @@ scripts/check-windows.sh
 scripts/package-windows.sh
 ```
 
-To build natively on a Windows PC, see [`docs/windows-build.md`](docs/windows-build.md). The Windows setup is built with Inno Setup 6: `ISCC.exe /DExePath=<path to m2w-windows.exe> installer\osprey.iss`. On a Mac, `scripts/make-dmg.sh` makes the disk image from `dist/Osprey.app`.
+To build natively on a Windows PC, see [`docs/windows-build.md`](docs/windows-build.md). The Windows setup is built with Inno Setup 6: `ISCC.exe /DExePath=<path to osprey-windows.exe> installer\osprey.iss`. On a Mac, `scripts/make-dmg.sh` makes the disk image from `dist/Osprey.app`.
 
 After changing `strings/en.json` or `strings/tr.json`, run `scripts/gen-strings.py` and commit what it writes.
 

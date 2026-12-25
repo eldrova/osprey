@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build the Rust core, then the Swift app that links libm2w_ffi.a from the same profile.
+# Build the Rust core, then the Swift app that links libosprey_ffi.a from the same profile.
 # Usage: scripts/build-macos.sh [debug|release]. The default is debug.
 set -eu
 
@@ -18,11 +18,11 @@ python3 scripts/gen-strings.py --check
 # paths, since it reads apps/macos/Resources through #filePath.
 case "$CONFIG" in
   debug)
-    cargo build -p m2w-ffi --lib
+    cargo build -p osprey-ffi --lib
     swift build --package-path apps/macos -c debug
     ;;
   release)
-    RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$HOME=~" cargo build -p m2w-ffi --lib --release
+    RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$HOME=~" cargo build -p osprey-ffi --lib --release
     swift build --package-path apps/macos -c release -Xswiftc -file-prefix-map -Xswiftc "$HOME=~"
     ;;
   *) echo "build-macos: unknown configuration $CONFIG" >&2; exit 64 ;;

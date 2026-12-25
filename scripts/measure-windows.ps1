@@ -12,7 +12,7 @@
 #
 # The app is measured as a person runs it, after its first run: the first run holds the engine
 # back behind the firewall explanation, so the script refuses to measure until that was
-# answered. If Mac2Windows is already running from -Exe, the script measures that process. If
+# answered. If Osprey is already running from -Exe, the script measures that process. If
 # not, it starts one, waits -Settle seconds, measures, and stops only the process it started.
 # Leave the panel closed and send nothing during the run.
 #
@@ -31,7 +31,7 @@ param(
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
 if ($Exe -eq "") {
-    $Exe = Join-Path $Root "target\x86_64-pc-windows-gnu\release\m2w-windows.exe"
+    $Exe = Join-Path $Root "target\x86_64-pc-windows-gnu\release\osprey-windows.exe"
 }
 
 $SizeTarget = 5000000
@@ -58,13 +58,13 @@ if (-not (Test-Path -LiteralPath $Exe -PathType Leaf)) {
 $Exe = (Resolve-Path -LiteralPath $Exe).Path
 $Size = (Get-Item -LiteralPath $Exe).Length
 
-$Explained = Join-Path $env:LOCALAPPDATA "Mac2Windows\firewall-explained"
+$Explained = Join-Path $env:LOCALAPPDATA "Osprey\firewall-explained"
 if (-not (Test-Path -LiteralPath $Explained)) {
-    Fail "Mac2Windows has not had its first run: start it once and answer the firewall explanation"
+    Fail "Osprey has not had its first run: start it once and answer the firewall explanation"
 }
 
 $Started = $null
-$Process = Get-Process -Name "m2w-windows" -ErrorAction SilentlyContinue |
+$Process = Get-Process -Name "osprey-windows" -ErrorAction SilentlyContinue |
     Where-Object { $_.Path -and ($_.Path -ieq $Exe) } | Select-Object -First 1
 if ($null -eq $Process) {
     $Started = Start-Process -FilePath $Exe -PassThru

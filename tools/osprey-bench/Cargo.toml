@@ -1,0 +1,11 @@
+[package]
+name = "osprey-bench"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Dev-only: compares raw TCP with a full osprey session on one link. Nothing depends on it."
+
+[dependencies]
+osprey-core = { path = "../../crates/osprey-core" }
+ring = { version = "0.17.14", default-features = false }

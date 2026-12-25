@@ -14,5 +14,5 @@ cargo clippy --target "$TARGET" -- -D warnings
 echo "check-windows: clippy passed for $TARGET"
 
 # A real cross link of the Windows binary, through cargo-zigbuild.
-cargo zigbuild --target "$TARGET" -p m2w-windows
-echo "check-windows: link passed, ${CARGO_TARGET_DIR:-$ROOT/target}/$TARGET/debug/m2w-windows.exe"
+cargo zigbuild --target "$TARGET" -p osprey-windows
+echo "check-windows: link passed, ${CARGO_TARGET_DIR:-$ROOT/target}/$TARGET/debug/osprey-windows.exe"

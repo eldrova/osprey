@@ -1,4 +1,4 @@
-//! Dev-only: rasterizes a panel state's display list from `m2w-ui` to PNG with tiny-skia, so the
+//! Dev-only: rasterizes a panel state's display list from `osprey-ui` to PNG with tiny-skia, so the
 //! Windows layout can be read on this Mac. It checks layout and states, not Direct2D output.
 //! Nothing in the workspace depends on this crate, so it never reaches the Windows binary.
 //!
@@ -14,12 +14,12 @@ mod raster;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use m2w_ui::control::{ControlId, Interaction};
-use m2w_ui::display::Color;
-use m2w_ui::look::Accent;
-use m2w_ui::panel::{Context, Palette, layout, sample};
-use m2w_ui::tray::Theme;
-use m2w_ui::{Language, NumberStyle};
+use osprey_ui::control::{ControlId, Interaction};
+use osprey_ui::display::Color;
+use osprey_ui::look::Accent;
+use osprey_ui::panel::{Context, Palette, layout, sample};
+use osprey_ui::tray::Theme;
+use osprey_ui::{Language, NumberStyle};
 
 /// Segoe UI is not on this Mac. Helvetica Neue has real medium and bold faces in TrueType
 /// outlines, so weights look close to the sketch's.
@@ -221,14 +221,14 @@ mod tests {
         assert!(state.is_hovered(ControlId::Settings));
     }
 
-    /// tiny-skia and png must never reach the Windows binary. `cargo tree -p m2w-windows` is the
+    /// tiny-skia and png must never reach the Windows binary. `cargo tree -p osprey-windows` is the
     /// full check; this catches the direct way in.
     #[test]
     fn nothing_shipped_depends_on_this_tool() {
         for manifest in [
             include_str!("../../../apps/windows/Cargo.toml"),
-            include_str!("../../../crates/m2w-ui/Cargo.toml"),
-            include_str!("../../../crates/m2w-core/Cargo.toml"),
+            include_str!("../../../crates/osprey-ui/Cargo.toml"),
+            include_str!("../../../crates/osprey-core/Cargo.toml"),
         ] {
             assert!(!manifest.contains("render-panel"));
             assert!(!manifest.contains("tiny-skia"));

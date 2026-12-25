@@ -2,7 +2,7 @@
 //!
 //! The icon is what Explorer, the taskbar, the Start menu entry, toasts and the firewall prompt
 //! show, and `FileDescription` is the name Task Manager, Startup apps and the UAC prompt show, so
-//! both say Osprey while the file keeps its name, `m2w-windows.exe`. `zig rc`, already the
+//! both say Osprey while the file keeps its name, `osprey-windows.exe`. `zig rc`, already the
 //! toolchain's C compiler on both machines (docs/windows-build.md), compiles the script to a COFF
 //! object, so no crate is added. Other targets build nothing here, because `cargo test
 //! --workspace` builds this crate on the Mac too.
@@ -12,13 +12,13 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
-/// The product name, as `m2w_ui::PRODUCT` spells it.
+/// The product name, as `osprey_ui::PRODUCT` spells it.
 const PRODUCT: &str = "Osprey";
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=assets/osprey.ico");
-    println!("cargo:rerun-if-env-changed=M2W_ZIG");
+    println!("cargo:rerun-if-env-changed=OSPREY_ZIG");
     if env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
     }
@@ -52,8 +52,8 @@ BEGIN
         BEGIN
             VALUE "FileDescription", "{PRODUCT}"
             VALUE "FileVersion", "{version}"
-            VALUE "InternalName", "m2w-windows"
-            VALUE "OriginalFilename", "m2w-windows.exe"
+            VALUE "InternalName", "osprey-windows"
+            VALUE "OriginalFilename", "osprey-windows.exe"
             VALUE "ProductName", "{PRODUCT}"
             VALUE "ProductVersion", "{version}"
         END
@@ -69,8 +69,8 @@ END
     let object = out.join("osprey-resources.o");
     fs::write(&rc, script).expect("write the resource script");
 
-    // On the PC `zig` is not on PATH and M2W_ZIG names it; on the Mac it is on PATH.
-    let zig = env::var_os("M2W_ZIG").unwrap_or_else(|| "zig".into());
+    // On the PC `zig` is not on PATH and OSPREY_ZIG names it; on the Mac it is on PATH.
+    let zig = env::var_os("OSPREY_ZIG").unwrap_or_else(|| "zig".into());
     let status = Command::new(&zig)
         .args(["rc", "/:output-format", "coff", "/:target", &arch, "/fo"])
         .arg(&object)
@@ -78,7 +78,7 @@ END
         .arg(&rc)
         .status()
         .unwrap_or_else(|error| {
-            panic!("could not run `{} rc` for the exe's icon: {error}; set M2W_ZIG", zig.display())
+            panic!("could not run `{} rc` for the exe's icon: {error}; set OSPREY_ZIG", zig.display())
         });
     assert!(status.success(), "`zig rc` failed on {}", rc.display());
     println!("cargo:rustc-link-arg-bins={}", object.display());

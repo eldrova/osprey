@@ -1,5 +1,5 @@
 //! Pairing, the 10-minute visible mode and the settings view on Windows. The rules are
-//! `m2w_ui::pair`, tested on the Mac, ports of macOS's `PairFlow` and `VisibleMode`; this
+//! `osprey_ui::pair`, tested on the Mac, ports of macOS's `PairFlow` and `VisibleMode`; this
 //! module holds their state on the UI thread and reaches the engine through `discovery::Core`.
 //!
 //! Neither the engine nor the OS says when a code or visible mode runs out, so the window keeps
@@ -9,9 +9,9 @@
 
 use std::cell::RefCell;
 
-use m2w_ui::pair::{self, Flow, Visible};
-use m2w_ui::panel::{Device, Panel, Renaming, Settings};
-use m2w_ui::{Key, Language};
+use osprey_ui::pair::{self, Flow, Visible};
+use osprey_ui::panel::{Device, Panel, Renaming, Settings};
+use osprey_ui::{Key, Language};
 
 use crate::discovery::{self, Core};
 
@@ -147,7 +147,7 @@ pub fn type_name(text: &str) -> bool {
         };
         let before = renaming.text.len();
         for c in text.chars() {
-            if c.is_control() || m2w_ui::display::is_format_control(c) {
+            if c.is_control() || osprey_ui::display::is_format_control(c) {
                 continue;
             }
             if renaming.text.len() + c.len_utf8() > NAME_BYTES {

@@ -58,8 +58,8 @@ scan_worktree() {
 step "cargo clippy (workspace, all targets)" cargo clippy --workspace --all-targets -- -D warnings
 step "cargo test (workspace)" cargo test --workspace
 step "swift build (scripts/build-macos.sh debug)" scripts/build-macos.sh debug
-# M2W_KEYCHAIN_CHECK stays unset: that test touches the real Keychain and is run by hand.
-step "swift test" env -u M2W_KEYCHAIN_CHECK swift test --package-path apps/macos
+# OSPREY_KEYCHAIN_CHECK stays unset: that test touches the real Keychain and is run by hand.
+step "swift test" env -u OSPREY_KEYCHAIN_CHECK swift test --package-path apps/macos
 step "Windows type-check and link (scripts/check-windows.sh)" scripts/check-windows.sh
 step "gitleaks (git history)" gitleaks git --redact --no-banner
 step "gitleaks (uncommitted and untracked files)" scan_worktree

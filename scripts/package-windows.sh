@@ -2,9 +2,9 @@
 # Build the Windows app as one release exe from this Mac, and check that it stands alone.
 # Usage: scripts/package-windows.sh
 #
-# Output: dist/windows/m2w-windows.exe and dist/windows/m2w-windows.exe.sha256. The build stays at
-# target/x86_64-pc-windows-gnu/release/m2w-windows.exe too, where scripts/measure-windows.ps1 looks.
-# The name stays m2w-windows.exe, because the acceptance checks and the measure script name it.
+# Output: dist/windows/osprey-windows.exe and dist/windows/osprey-windows.exe.sha256. The build stays at
+# target/x86_64-pc-windows-gnu/release/osprey-windows.exe too, where scripts/measure-windows.ps1 looks.
+# The name stays osprey-windows.exe, because the acceptance checks and the measure script name it.
 #
 # The exe is unsigned. This script only builds and checks: it copies nothing off this Mac and
 # uploads nothing. See README.md for installing it and docs/windows-build.md for the toolchain.
@@ -25,9 +25,9 @@ SIZE_LIMIT=5000000
 
 # Paths under the builder's home, the registry crates' panic locations, are written as ~, so the
 # shared exe names no account; a check below fails if one is left.
-RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$HOME=~" cargo zigbuild --release --target "$TARGET" -p m2w-windows
+RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$HOME=~" cargo zigbuild --release --target "$TARGET" -p osprey-windows
 
-EXE="$ROOT/target/$TARGET/release/m2w-windows.exe"
+EXE="$ROOT/target/$TARGET/release/osprey-windows.exe"
 [ -f "$EXE" ] || { echo "package-windows: no exe at $EXE" >&2; exit 1; }
 
 fail() {
@@ -71,10 +71,10 @@ SIZE=$(stat -f %z "$EXE")
 [ "$SIZE" -lt "$SIZE_LIMIT" ] || fail "exe is $SIZE bytes, over the $SIZE_LIMIT byte target"
 
 mkdir -p "$ROOT/dist/windows"
-cp "$EXE" "$ROOT/dist/windows/m2w-windows.exe"
-(cd "$ROOT/dist/windows" && shasum -a 256 m2w-windows.exe > m2w-windows.exe.sha256)
+cp "$EXE" "$ROOT/dist/windows/osprey-windows.exe"
+(cd "$ROOT/dist/windows" && shasum -a 256 osprey-windows.exe > osprey-windows.exe.sha256)
 
 echo "package-windows: imports only Windows DLLs: $(printf '%s ' $DLLS)"
 echo "package-windows: $SIZE bytes, PE32+ x86-64, Windows GUI subsystem, unsigned"
-echo "package-windows: $(cat "$ROOT/dist/windows/m2w-windows.exe.sha256")"
-echo "package-windows: dist/windows/m2w-windows.exe"
+echo "package-windows: $(cat "$ROOT/dist/windows/osprey-windows.exe.sha256")"
+echo "package-windows: dist/windows/osprey-windows.exe"

@@ -362,54 +362,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
-name = "m2w-bench"
-version = "0.1.0"
-dependencies = [
- "m2w-core",
- "ring",
-]
-
-[[package]]
-name = "m2w-core"
-version = "0.1.0"
-dependencies = [
- "rcgen",
- "ring",
- "rustls",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "spake2",
- "unicode-normalization",
-]
-
-[[package]]
-name = "m2w-ffi"
-version = "0.1.0"
-dependencies = [
- "m2w-core",
- "serde_json",
-]
-
-[[package]]
-name = "m2w-ui"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "m2w-windows"
-version = "1.0.0"
-dependencies = [
- "m2w-core",
- "m2w-ui",
- "windows",
- "windows-core",
- "windows-numerics",
-]
-
-[[package]]
 name = "memchr"
 version = "2.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -501,6 +453,54 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
+name = "osprey-bench"
+version = "0.1.0"
+dependencies = [
+ "osprey-core",
+ "ring",
+]
+
+[[package]]
+name = "osprey-core"
+version = "0.1.0"
+dependencies = [
+ "rcgen",
+ "ring",
+ "rustls",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "spake2",
+ "unicode-normalization",
+]
+
+[[package]]
+name = "osprey-ffi"
+version = "0.1.0"
+dependencies = [
+ "osprey-core",
+ "serde_json",
+]
+
+[[package]]
+name = "osprey-ui"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
+name = "osprey-windows"
+version = "1.0.0"
+dependencies = [
+ "osprey-core",
+ "osprey-ui",
+ "windows",
+ "windows-core",
+ "windows-numerics",
+]
+
+[[package]]
 name = "png"
 version = "0.17.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -563,7 +563,7 @@ dependencies = [
 name = "render-panel"
 version = "0.1.0"
 dependencies = [
- "m2w-ui",
+ "osprey-ui",
  "tiny-skia",
 ]
 

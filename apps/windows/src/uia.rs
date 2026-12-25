@@ -1,6 +1,6 @@
 //! UI Automation for the flyout: the panel is one window drawn with Direct2D, so it exposes its
 //! controls and text as fragments of a provider tree. Every element reads its role, name and
-//! bounds from the laid-out panel (`m2w_ui::display::DisplayList::nodes`), so what Narrator reads
+//! bounds from the laid-out panel (`osprey_ui::display::DisplayList::nodes`), so what Narrator reads
 //! is what the panel draws and hit tests.
 //!
 //! Providers use COM threading, so their calls arrive on this STA thread, where the thread-local
@@ -11,7 +11,7 @@
 
 use std::cell::RefCell;
 
-use m2w_ui::control::{ControlId, Node, Role};
+use osprey_ui::control::{ControlId, Node, Role};
 use windows::Win32::Foundation::{E_OUTOFMEMORY, HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::Graphics::Gdi::{ClientToScreen, ScreenToClient};
 use windows::Win32::System::Com::SAFEARRAY;
@@ -167,7 +167,7 @@ fn element_at(hwnd: HWND, index: usize) -> Option<IRawElementProviderFragment> {
 }
 
 /// A rectangle in DIPs from the client area's corner, in screen pixels.
-fn to_screen(hwnd: HWND, bounds: m2w_ui::display::Bounds, scale: f32) -> UiaRect {
+fn to_screen(hwnd: HWND, bounds: osprey_ui::display::Bounds, scale: f32) -> UiaRect {
     let mut origin = POINT::default();
     // SAFETY: a window this thread owns and a valid POINT.
     let _ = unsafe { ClientToScreen(hwnd, &mut origin) };

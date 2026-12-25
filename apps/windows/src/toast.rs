@@ -2,7 +2,7 @@
 //! show one only under an app id that a Start menu shortcut carries (`shell::ensure_start_menu`),
 //! so the process takes `APP_ID` before any window exists.
 //!
-//! The XML, the arguments and the rule of which Asks get a toast are `m2w_ui::receive`, tested
+//! The XML, the arguments and the rule of which Asks get a toast are `osprey_ui::receive`, tested
 //! on the Mac. A press on a toast comes on a system thread: the handler reads only the values
 //! it was given, never the UI thread's state, and posts `WM_TOAST` with numbers, as the DNS
 //! callbacks do.
@@ -13,7 +13,7 @@ use std::collections::hash_map::RandomState;
 use std::ffi::c_void;
 use std::hash::{BuildHasher, Hasher};
 
-use m2w_ui::receive::{APP_ID, Activation, activation};
+use osprey_ui::receive::{APP_ID, Activation, activation};
 use windows::Data::Xml::Dom::XmlDocument;
 use windows::Foundation::TypedEventHandler;
 use windows::UI::Notifications::{
@@ -72,7 +72,7 @@ pub fn init(hwnd: HWND) {
     });
 }
 
-/// This run's value for `m2w_ui::receive::toast_xml`, None without toasts.
+/// This run's value for `osprey_ui::receive::toast_xml`, None without toasts.
 pub fn launch() -> Option<String> {
     TOASTS.with(|toasts| toasts.borrow().as_ref().map(|toasts| toasts.launch.clone()))
 }

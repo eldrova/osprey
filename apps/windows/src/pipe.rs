@@ -1,6 +1,6 @@
 //! Send To's hand-over: a per-user named pipe from a `--send` launch to the running instance.
 //!
-//! The name and the message are `m2w_ui::sendto`, tested on the Mac. The running instance
+//! The name and the message are `osprey_ui::sendto`, tested on the Mac. The running instance
 //! listens on a thread of its own, which blocks in `ConnectNamedPipe` and `ReadFile` and does
 //! nothing else, so nothing runs while idle. It keeps one pipe instance for its whole life and
 //! reuses it for each client, so the name is never free for another process to take. The pipe takes local clients only, and its access
@@ -14,7 +14,7 @@ use std::os::windows::ffi::{OsStrExt, OsStringExt};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-use m2w_ui::sendto;
+use osprey_ui::sendto;
 use windows::Win32::Foundation::{
     CloseHandle, ERROR_BROKEN_PIPE, ERROR_FILE_NOT_FOUND, ERROR_MORE_DATA, ERROR_NO_DATA,
     ERROR_PIPE_BUSY, ERROR_PIPE_CONNECTED, GENERIC_WRITE, GetLastError, HANDLE, HLOCAL, HWND,
@@ -117,7 +117,7 @@ pub fn listen() {
     let Some((name, sid)) = name_and_sid() else {
         return;
     };
-    let _ = std::thread::Builder::new().name("m2w-pipe".into()).spawn(move || serve(&name, &sid));
+    let _ = std::thread::Builder::new().name("osprey-pipe".into()).spawn(move || serve(&name, &sid));
 }
 
 fn serve(name: &[u16], sid: &str) {
@@ -204,7 +204,7 @@ fn serve(name: &[u16], sid: &str) {
 /// Says once, for a debugger or DebugView, why Send To stopped listening. Nothing is shown to a
 /// person: Send To then opens the panel with nothing in it.
 fn report(call: &str, code: u32) {
-    let text: Vec<u16> = format!("Mac2Windows: Send To stopped listening: {call} failed with {code:#x}\n")
+    let text: Vec<u16> = format!("Osprey: Send To stopped listening: {call} failed with {code:#x}\n")
         .encode_utf16()
         .chain(std::iter::once(0))
         .collect();

@@ -9,8 +9,8 @@ use std::os::windows::ffi::{OsStrExt, OsStringExt};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use m2w_ui::clip;
-use m2w_ui::send::Picture;
+use osprey_ui::clip;
+use osprey_ui::send::Picture;
 
 use windows::Win32::Foundation::{E_OUTOFMEMORY, ERROR_CANCELLED, GlobalFree, HANDLE, HGLOBAL, HWND};
 use windows::Win32::Storage::EnhancedStorage::PKEY_AppUserModel_ID;
@@ -46,7 +46,7 @@ const SEND_TO_LINK: &str = "Osprey.lnk";
 /// What builds before the rename to Osprey called both shortcuts. A Send To entry under it is
 /// renamed and a Start menu entry carrying this app's id is removed, so a person sees one of each,
 /// under the new name, and a Send To entry they deleted stays deleted.
-const OLD_LINK: &str = "Mac2Windows.lnk";
+const OLD_LINK: &str = "Osprey.lnk";
 
 /// Marks that the Send To entry was made once, so one a person deleted stays deleted.
 const SEND_TO_MARK: &str = "send-to-made";
@@ -161,7 +161,7 @@ fn png_format() -> u32 {
 /// keeps alpha and needs no encoding, else a DIB's pixels. The clipboard is open on this thread.
 fn clipboard_picture() -> Option<Picture> {
     let png = clipboard_block(png_format())
-        .filter(|png| m2w_core::png::check(png).is_ok());
+        .filter(|png| osprey_core::png::check(png).is_ok());
     if let Some(png) = png {
         return Some(Picture::Png(Arc::from(png)));
     }
@@ -359,7 +359,7 @@ fn put_block(format: u32, bytes: &[u8]) -> bool {
 }
 
 /// Opens a folder in Explorer, or a link in the default browser. Only a person's press calls
-/// this, and a link has passed `m2w_ui::receive::ReceivedLink`, so it is http or https.
+/// this, and a link has passed `osprey_ui::receive::ReceivedLink`, so it is http or https.
 pub fn open(target: &std::ffi::OsStr) -> bool {
     let target = wide(target);
     // SAFETY: a NUL-terminated string and documented constants. A result above 32 is success.
@@ -498,31 +498,31 @@ mod tests {
     #[test]
     fn string_value_frees_only_its_own_copy() {
         for _ in 0..1000 {
-            let value = string_value("com.eldrova.mac2windows").expect("value");
+            let value = string_value("com.eldrova.osprey").expect("value");
             // SAFETY: a VT_LPWSTR value holds a NUL-terminated string.
             let text = unsafe {
                 let inner = &value.Anonymous.Anonymous;
                 assert_eq!(inner.vt, VT_LPWSTR);
                 inner.Anonymous.pwszVal.to_string().expect("UTF-16")
             };
-            assert_eq!(text, "com.eldrova.mac2windows");
+            assert_eq!(text, "com.eldrova.osprey");
         }
         assert_eq!(heaps_whole(), Ok(()));
     }
 
     /// Writes the Start menu shortcut into a temp folder again and again, and checks the heaps
-    /// after each write and read. `M2W_ROUNDS` sets the count. A double free ends the process
+    /// after each write and read. `OSPREY_ROUNDS` sets the count. A double free ends the process
     /// with STATUS_HEAP_CORRUPTION, so read the exit code, not only the test's output.
     #[test]
     #[ignore = "writes shortcuts through the shell into a temp folder; run on Windows"]
     fn start_link_keeps_the_heap_whole() {
         // SAFETY: once on this test's thread.
         unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) }.ok().expect("COM");
-        let folder = std::env::temp_dir().join(format!("m2w-start-link-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("osprey-start-link-{}", std::process::id()));
         std::fs::create_dir_all(&folder).expect("folder");
         let exe = std::env::current_exe().expect("exe");
-        let app_id = "com.eldrova.mac2windows.test";
-        let rounds: usize = std::env::var("M2W_ROUNDS").ok().and_then(|n| n.parse().ok())
+        let app_id = "com.eldrova.osprey.test";
+        let rounds: usize = std::env::var("OSPREY_ROUNDS").ok().and_then(|n| n.parse().ok())
             .unwrap_or(50);
         assert_eq!(heaps_whole(), Ok(()), "before the first round");
         for round in 0..rounds {

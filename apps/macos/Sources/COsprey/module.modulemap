@@ -1,0 +1,4 @@
+module COsprey {
+    header "../../../../crates/osprey-ffi/include/osprey.h"
+    export *
+}

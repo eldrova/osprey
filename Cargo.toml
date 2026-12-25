@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/m2w-core", "crates/m2w-ffi", "crates/m2w-ui", "apps/windows", "tools/render-panel", "tools/m2w-bench"]
+members = ["crates/osprey-core", "crates/osprey-ffi", "crates/osprey-ui", "apps/windows", "tools/render-panel", "tools/osprey-bench"]
 
 [workspace.package]
 edition = "2024"

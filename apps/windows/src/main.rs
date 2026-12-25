@@ -1,5 +1,5 @@
 //! Windows tray app entry point. Win32 code lives in `platform` and its modules, compiled only on
-//! Windows. The rules they follow live in `m2w-ui`, where they are tested on the Mac.
+//! Windows. The rules they follow live in `osprey-ui`, where they are tested on the Mac.
 
 // A GUI app: no console window opens with it.
 #![cfg_attr(windows, windows_subsystem = "windows")]
@@ -57,6 +57,6 @@ fn main() {
 
 #[cfg(not(windows))]
 fn main() {
-    eprintln!("m2w-windows only runs on Windows.");
+    eprintln!("osprey-windows only runs on Windows.");
     std::process::exit(1);
 }

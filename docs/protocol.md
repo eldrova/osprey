@@ -1,12 +1,12 @@
-# Mac2Windows wire protocol, version 1
+# Osprey wire protocol, version 1
 
-Status: normative. Written by US-002 on 2026-11-01. The Rust types in `m2w-core::wire` (US-003), the sender and receiver (US-009 to US-012) and the Swift code behind `m2w-ffi` all follow this file. A change to the wire format needs a new protocol version.
+Status: normative. Written by US-002 on 2026-11-01. The Rust types in `osprey-core::wire` (US-003), the sender and receiver (US-009 to US-012) and the Swift code behind `osprey-ffi` all follow this file. A change to the wire format needs a new protocol version.
 
 Terms: MUST, MUST NOT and MAY follow RFC 2119. MiB is 1,048,576 bytes. KiB is 1,024 bytes.
 
 ## 1. Discovery
 
-- Service type: `_mac2win._tcp`, advertised through the native OS API on each platform (FR-1).
+- Service type: `_osprey._tcp`, advertised through the native OS API on each platform (FR-1).
 - The advertised port is the TLS listener port.
 - Discovery is event-driven. This protocol adds no periodic packets (FR-2).
 - The service instance name is the TXT `id`, because the default on both platforms is the computer name and FR-3 keeps names off the network. A browser MUST take a peer's identity from the TXT `id`, not from the instance name, which DNS-SD can rename.
@@ -270,11 +270,11 @@ Key exchange:
 
 Key schedule:
 
-- `exporter`: 32 bytes from the TLS exporter (RFC 8446 section 7.5), label `EXPERIMENTAL-mac2windows-pairing-v1`, no context value. The `EXPERIMENTAL` prefix is the one RFC 5705 section 4 allows without registration.
+- `exporter`: 32 bytes from the TLS exporter (RFC 8446 section 7.5), label `EXPERIMENTAL-osprey-pairing-v1`, no context value. The `EXPERIMENTAL` prefix is the one RFC 5705 section 4 allows without registration.
 - `prk` = HKDF-Extract with SHA-256, salt `exporter`, input `K`.
-- `key_i` = HKDF-Expand(`prk`, `mac2windows pairing initiator confirm`, 32).
-- `key_r` = HKDF-Expand(`prk`, `mac2windows pairing responder confirm`, 32).
-- `transcript` = SHA-256 over these fields in order, each prefixed with its byte length as a u32 big-endian: `mac2windows-pairing-v1`, the decoded initiator SPAKE2 message, the decoded responder SPAKE2 message, the initiator's name, the initiator's OS string, the responder's name, the responder's OS string.
+- `key_i` = HKDF-Expand(`prk`, `osprey pairing initiator confirm`, 32).
+- `key_r` = HKDF-Expand(`prk`, `osprey pairing responder confirm`, 32).
+- `transcript` = SHA-256 over these fields in order, each prefixed with its byte length as a u32 big-endian: `osprey-pairing-v1`, the decoded initiator SPAKE2 message, the decoded responder SPAKE2 message, the initiator's name, the initiator's OS string, the responder's name, the responder's OS string.
 - The initiator's `mac` is HMAC-SHA-256(`key_i`, `transcript`). The responder's `mac` is HMAC-SHA-256(`key_r`, `transcript`).
 
 MACs are compared in constant time.
