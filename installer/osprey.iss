@@ -15,7 +15,7 @@
 ;   asks before it deletes the data folder, which holds the device identity and the pairings.
 ;   The firewall rule needs an administrator, so it stays; README says how to remove it.
 
-#define AppVersion "1.0.0"
+#define AppVersion "1.0.1"
 #ifndef ExePath
   #define ExePath "build\osprey-windows.exe"
 #endif

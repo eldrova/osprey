@@ -8,9 +8,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/eldrova/osprey/releases/latest/download/Osprey-1.0.0.dmg"><b>Download for Mac</b></a>
+  <a href="https://github.com/eldrova/osprey/releases/latest/download/Osprey-1.0.1.dmg"><b>Download for Mac</b></a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/eldrova/osprey/releases/latest/download/Osprey-1.0.0-Setup.exe"><b>Download for Windows</b></a>
+  <a href="https://github.com/eldrova/osprey/releases/latest/download/Osprey-1.0.1-Setup.exe"><b>Download for Windows</b></a>
   &nbsp;·&nbsp;
   <a href="https://github.com/eldrova/osprey/releases">All releases</a>
 </p>
@@ -100,7 +100,7 @@ Osprey is free and is not signed with a paid Apple or Microsoft developer certif
 
 ### macOS
 
-1. Download [**Osprey-1.0.0.dmg**](https://github.com/eldrova/osprey/releases/latest/download/Osprey-1.0.0.dmg) and open it.
+1. Download [**Osprey-1.0.1.dmg**](https://github.com/eldrova/osprey/releases/latest/download/Osprey-1.0.1.dmg) and open it.
 2. In the window that opens, drag **Osprey** onto the **Applications** folder.
    - Don't start Osprey from inside the disk image. macOS then runs it from a temporary, read-only copy: Open at login breaks, and the disk image cannot be ejected while the app runs.
 3. Open **Osprey** from your Applications folder.
@@ -127,8 +127,8 @@ If the macOS firewall is on, allow Osprey's incoming connections when macOS asks
 
 ### Windows
 
-1. Download [**Osprey-1.0.0-Setup.exe**](https://github.com/eldrova/osprey/releases/latest/download/Osprey-1.0.0-Setup.exe) and run it.
-2. If SmartScreen says "Windows protected your PC", click **More info**, check that the app is **Osprey-1.0.0-Setup.exe**, then click **Run anyway**.
+1. Download [**Osprey-1.0.1-Setup.exe**](https://github.com/eldrova/osprey/releases/latest/download/Osprey-1.0.1-Setup.exe) and run it.
+2. If SmartScreen says "Windows protected your PC", click **More info**, check that the app is **Osprey-1.0.1-Setup.exe**, then click **Run anyway**.
 3. The setup installs for your user only, needs no administrator rights, and opens Osprey at the end.
 4. On the first start the panel explains the firewall:
    - **Allow** adds a rule for your local network. Windows asks for administrator approval (UAC) for this.
@@ -166,8 +166,8 @@ Osprey was Osprey's working name, and it is still the name of the data folders a
 
 The SHA-256 of each download is listed in the [release notes](https://github.com/eldrova/osprey/releases). To check a download:
 
-- **macOS:** run `shasum -a 256 Osprey-1.0.0.dmg`.
-- **Windows (PowerShell):** run `Get-FileHash .\Osprey-1.0.0-Setup.exe`.
+- **macOS:** run `shasum -a 256 Osprey-1.0.1.dmg`.
+- **Windows (PowerShell):** run `Get-FileHash .\Osprey-1.0.1-Setup.exe`.
 
 ## Build from source
 
