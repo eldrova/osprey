@@ -1046,6 +1046,17 @@ fn wake_address(bound: SocketAddr) -> SocketAddr {
     SocketAddr::new(ip, bound.port())
 }
 
+/// Whether a connection from `ip` may come from the local network: loopback, the private IPv4
+/// ranges, link-local, or IPv6 unique-local. Carrier-grade NAT (100.64.0.0/10, also what
+/// Tailscale uses) and every public address are refused. `ip` is canonical, so an IPv4-mapped
+/// IPv6 address arrives as IPv4.
+fn is_local_peer(ip: IpAddr) -> bool {
+    match ip {
+        IpAddr::V4(ip) => ip.is_loopback() || ip.is_private() || ip.is_link_local(),
+        IpAddr::V6(ip) => ip.is_loopback() || ip.is_unicast_link_local() || ip.is_unique_local(),
+    }
+}
+
 fn accept_loop(
     limits: Limits,
     listener: Listener,
@@ -1070,6 +1081,11 @@ fn accept_loop(
         }
         // Dropping `incoming` closes it, and the place goes back with `handshake`.
         let ip = incoming.peer_addr().ip().to_canonical();
+        // Osprey is for the local network: a peer from a routable address (a VPN, a hotel's
+        // public addressing, a forwarded port) never reaches the TLS handshake.
+        if !is_local_peer(ip) {
+            continue;
+        }
         let Some(turn) = addresses.try_take(ip, limits.handshakes_per_address) else {
             continue;
         };
@@ -1570,7 +1586,9 @@ fn handle_ask(
         trust: if paired.is_some() { Trust::Paired } else { Trust::Unpaired },
         items: ask.items,
         total_size: ask.total_size,
-        preview_jpeg: ask.preview_jpeg,
+        // A stranger's JPEG would be decoded before anyone accepts, so only a paired peer's
+        // preview reaches the apps' decoders.
+        preview_jpeg: if paired.is_some() { ask.preview_jpeg } else { None },
         cancel,
     };
     if auto_accept {
@@ -1784,6 +1802,28 @@ mod tests {
     /// Keeps a broken test from blocking the suite.
     const TEST_IO: Duration = Duration::from_secs(20);
     const TRANSFER_ID: &str = "123e4567-e89b-42d3-a456-426614174000";
+
+    #[test]
+    fn only_local_network_peers_are_served() {
+        let local = [
+            "127.0.0.1", "10.1.2.3", "172.16.0.9", "172.31.255.1", "192.168.1.20", "169.254.10.10",
+            "::1", "fe80::1", "fd12:3456::1",
+        ];
+        for ip in local {
+            assert!(is_local_peer(ip.parse().unwrap()), "{ip}");
+        }
+        let routable = [
+            "8.8.8.8", "100.64.0.1", "100.100.1.1", "172.32.0.1", "11.0.0.1", "2001:db8::1",
+            "2a00:1450::1",
+        ];
+        for ip in routable {
+            assert!(!is_local_peer(ip.parse().unwrap()), "{ip}");
+        }
+        let mapped: IpAddr = "::ffff:192.168.1.20".parse().unwrap();
+        assert!(is_local_peer(mapped.to_canonical()));
+        let mapped: IpAddr = "::ffff:8.8.8.8".parse().unwrap();
+        assert!(!is_local_peer(mapped.to_canonical()));
+    }
 
     #[derive(Default)]
     struct MemoryPeers(HashMap<String, Peer>);

@@ -37,6 +37,13 @@ if LC_ALL=C grep -rlaF "$HOME" "$APP"; then
   exit 1
 fi
 
-codesign --force --sign - --timestamp=none "$APP"
+# The hardened runtime makes dyld ignore DYLD_INSERT_LIBRARIES and the like, so another process
+# of this user cannot load code into Osprey and borrow its Accessibility grant or its Keychain
+# item. No entitlement loosens it.
+codesign --force --sign - --timestamp=none --options runtime "$APP"
 codesign --verify --strict --verbose=2 "$APP"
+codesign --display --verbose "$APP" 2>&1 | grep -q 'flags=.*runtime' || {
+  echo "bundle-macos: $APP is not signed with the hardened runtime" >&2
+  exit 1
+}
 echo "bundle-macos: $APP"

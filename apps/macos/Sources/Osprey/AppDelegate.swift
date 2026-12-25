@@ -56,7 +56,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Only the real app has one identity to keep. `--data-dir` is for a second instance on this
-    /// Mac, which must be another device, so it keeps its identity in memory.
+    /// Mac, which must be another device, so it keeps its identity in memory. The key that signs
+    /// its peers.json lives there too, so each such run needs a data folder of its own: one
+    /// left by an earlier run does not verify and the core does not start.
     private func startDirectory(_ options: AppOptions) {
         let vault: any SecretVault = options.dataDir == nil ? IdentityVault() : MemoryVault()
         CoreDevice.start(config: AppPaths.config(options: options), vault: vault) { [weak self] in

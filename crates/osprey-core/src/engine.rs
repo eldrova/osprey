@@ -40,7 +40,7 @@ use crate::session::{
     self, Answer, Cancel, Device, Failure, Host, Outcome, Outgoing, PeerInfo, Prompt, Report, Server,
     SharedPeers, State,
 };
-use crate::store::{JsonPeerStore, Peer, PeerStore, SecretStore, StoreError};
+use crate::store::{JsonPeerStore, Peer, PeerKey, PeerStore, SecretStore, StoreError};
 use crate::transport::{self, Connection, Listener, PeerPolicy, TransportError};
 use crate::volume;
 use crate::wire::{CancelReason, Item, Media, Os, RejectReason, Trust};
@@ -1058,7 +1058,8 @@ impl Engine {
 
         let identity = Identity::load_or_create(secrets).map_err(EngineError::Identity)?;
         fs::create_dir_all(&config.data_dir).map_err(EngineError::Io)?;
-        let peers = JsonPeerStore::open(config.data_dir.join(PEER_FILE)).map_err(EngineError::Store)?;
+        let peer_key = PeerKey::load_or_create(secrets).map_err(EngineError::Store)?;
+        let peers = JsonPeerStore::open(config.data_dir.join(PEER_FILE), peer_key).map_err(EngineError::Store)?;
         let listener = Listener::bind(listen, &identity).map_err(EngineError::Transport)?;
         let port = listener.local_addr().map_err(EngineError::Io)?.port();
 
